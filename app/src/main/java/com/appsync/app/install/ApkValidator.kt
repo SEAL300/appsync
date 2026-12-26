@@ -102,8 +102,11 @@ object ApkValidator {
 
     @Suppress("DEPRECATION")
     private fun signerHash(info: PackageInfo): String {
-        val signatures = if (Build.VERSION.SDK_INT >= 28) info.signingInfo?.apkContentsSigners else info.signatures
-            ?: return ""
+        val signatures = (if (Build.VERSION.SDK_INT >= 28) {
+            info.signingInfo?.apkContentsSigners
+        } else {
+            info.signatures
+        }) ?: return ""
         if (signatures.isEmpty()) return ""
         val individual = signatures.map { sha256(it.toByteArray()) }.sorted().joinToString(",")
         return sha256(individual.toByteArray(Charsets.UTF_8))

@@ -217,7 +217,8 @@ private fun QrDialog(link: String, code: String, onDismiss: () -> Unit) {
     val view = LocalView.current
     DisposableEffect(view) {
         val window = view.context.findActivity()?.window
-        val previous = window?.attributes?.keepScreenOn ?: false
+        val previous = (window?.attributes?.flags
+            ?: 0) and android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON != 0
         window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         onDispose {
             if (!previous) window?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

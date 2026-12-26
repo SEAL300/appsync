@@ -9,6 +9,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
@@ -19,6 +20,7 @@ import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -218,7 +220,8 @@ private fun AppList(
                                 status = if (app.isSystemApp) null else comparison?.status?.get(app.packageName),
                                 transfer = vm.transferFor(app.packageName),
                                 onToggle = { vm.toggleSelected(app.packageName) },
-                                onInfo = { onInfo(app) }
+                                onInfo = { onInfo(app) },
+                                onInstall = vm::install
                             )
                         }
                     }
@@ -253,7 +256,8 @@ private fun AppRow(
     status: DiffStatus?,
     transfer: TransferProgress?,
     onToggle: () -> Unit,
-    onInfo: () -> Unit
+    onInfo: () -> Unit,
+    onInstall: (String) -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(
@@ -299,7 +303,7 @@ private fun AppRow(
             }
             if (transfer != null) {
                 Spacer(Modifier.height(6.dp))
-                InlineTransfer(transfer, Modifier.padding(end = 8.dp), onInstall = vm::install)
+                InlineTransfer(transfer, Modifier.padding(end = 8.dp), onInstall = onInstall)
             }
         }
     }
