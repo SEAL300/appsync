@@ -28,6 +28,7 @@ import com.appsync.app.util.formatSize
 
 private const val GITHUB_URL = "https://github.com/SEAL300/appsync"
 private const val PRIVACY_URL = "https://seal300.github.io/appsync/privacy-policy.html"
+private const val WEBSITE_URL = "https://seal300.github.io/appsync/"
 
 @Composable
 fun SettingsScreen(vm: SyncViewModel, actions: PermissionActions) {
@@ -215,6 +216,14 @@ private fun SettingsList(vm: SyncViewModel, actions: PermissionActions, modifier
                     Icon(Icons.Rounded.Code, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("Project on GitHub")
+                }
+
+                TextButton(onClick = {
+                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(WEBSITE_URL))) }
+                }) {
+                    Icon(Icons.Rounded.Language, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("AppSync Website")
                 }
             }
         }
