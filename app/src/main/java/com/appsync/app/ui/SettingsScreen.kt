@@ -1,0 +1,243 @@
+package com.appsync.app.ui
+
+import android.content.Intent
+import android.net.Uri
+import androidx.documentfile.provider.DocumentFile
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.appsync.app.BuildConfig
+import com.appsync.app.SyncViewModel
+import com.appsync.app.ads.AdBanner
+import com.appsync.app.ads.AdsManager
+import com.appsync.app.util.findActivity
+import com.appsync.app.model.AppThemeMode
+import com.appsync.app.model.ConnectionMode
+import com.appsync.app.net.NetUtils
+import com.appsync.app.shizuku.ShizukuState
+import com.appsync.app.util.formatSize
+
+private const val GITHUB_URL = "https://github.com/SEAL300/SyncDrop"
+private const val PRIVACY_URL = "https://seal300.github.io/SyncDrop/privacy-policy.html"
+
+@Composable
+fun SettingsScreen(vm: SyncViewModel, actions: PermissionActions) {
+    Column(Modifier.fillMaxSize()) {
+        SettingsList(vm, actions, Modifier.weight(1f))
+        AdBanner(Modifier.padding(vertical = 6.dp))
+    }
+}
+
+@Composable
+private fun SettingsList(vm: SyncViewModel, actions: PermissionActions, modifier: Modifier) {
+    val context = LocalContext.current
+    val storageRevision = vm.storageRevision
+    val version = remember {
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "?"
+    }
+    val folderName = vm.folderUri?.let { runCatching { DocumentFile.fromTreeUri(context, Uri.parse(it))?.name }.getOrNull() }
+
+    LazyColumn(
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item { Text("Settings", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold) }
+
+        item {
+            SyncCard {
+                SettingsTitle(Icons.Rounded.Palette, "Appearance")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AppThemeMode.entries.forEach { mode ->
+                        FilterChip(selected = vm.themeMode == mode, onClick = { vm.setTheme(mode) }, label = { Text(mode.label) })
+                    }
+                }
+                SwitchRow("Material You colors", "Use your device wallpaper palette on Android 12+", vm.dynamicColors, vm::setDynamicColors)
+            }
+        }
+
+        item {
+            SyncCard {
+                SettingsTitle(Icons.Rounded.WifiTethering, "Connection")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ConnectionMode.entries.forEach { mode ->
+                        FilterChip(selected = vm.connectionMode == mode, onClick = { vm.selectConnectionMode(mode) }, label = { Text(mode.label) })
+                    }
+                }
+                OutlinedButton(
+                    onClick = {
+                        if (!NetUtils.openConnectionSettings(context, vm.connectionMode)) {
+                            vm.toast("Couldn't open the system settings")
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("Open ${vm.connectionMode.label} settings") }
+                SwitchRow(
+                    "Local network only",
+                    "Only talk to devices on your own Wi-Fi or hotspot",
+                    vm.localNetworkOnly,
+                    vm::changeLocalNetworkOnly
+                )
+            }
+        }
+
+        item {
+            SyncCard {
+                SettingsTitle(Icons.Rounded.Folder, "Save folder")
+                Text(
+                    folderName ?: "Not set",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                OutlinedButton(onClick = actions.pickFolder, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (folderName == null) "Choose folder" else "Change folder")
+                }
+            }
+        }
+
+        item {
+            SyncCard {
+                SettingsTitle(Icons.Rounded.Folder, "Storage")
+                Text("Received files: ${formatSize(vm.receivedStorageBytes)}", style = MaterialTheme.typography.bodyMedium)
+                Text("Temporary share cache: ${formatSize(vm.sharedStorageBytes)}", style = MaterialTheme.typography.bodyMedium)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick = vm::clearAllReceived, modifier = Modifier.weight(1f)) { Text("Clear received") }
+                    OutlinedButton(onClick = vm::clearSharedCache, modifier = Modifier.weight(1f)) { Text("Clear cache") }
+                }
+            }
+        }
+
+        item {
+            SyncCard {
+                SettingsTitle(Icons.Rounded.Apps, "App inventory")
+                Text("Export a CSV inventory or back up all installed user apps to your selected folder.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedButton(onClick = vm::exportAppInventory, modifier = Modifier.fillMaxWidth()) { Text("Export CSV inventory") }
+                Button(
+                    onClick = { vm.saveToFolder(vm.apps.filter { !it.isSystemApp }) },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = vm.apps.isNotEmpty()
+                ) { Text("Back up all user apps") }
+            }
+        }
+
+        item {
+            SyncCard {
+                SettingsTitle(Icons.Rounded.InstallMobile, "Installing")
+                SwitchRow(
+                    "Install automatically",
+                    "Install apps as soon as they arrive from the other device",
+                    vm.autoInstall,
+                    vm::changeAutoInstall
+                )
+                SwitchRow(
+                    "Keep a copy in my save folder",
+                    "Save every received app to your save folder, then install it",
+                    vm.autoSaveReceived,
+                    vm::changeAutoSaveReceived
+                )
+                SwitchRow(
+                    "Delete files after install",
+                    "Remove the APK/ZIP once the app installed successfully. Turn off to keep a copy.",
+                    vm.deleteAfterInstall,
+                    vm::changeDeleteAfterInstall
+                )
+            }
+        }
+
+        if (BuildConfig.SHIZUKU_ENABLED) item {
+            SyncCard {
+                SettingsTitle(Icons.Rounded.Bolt, "Shizuku (silent install)")
+                val (statusText, buttonText) = when (vm.shizukuState) {
+                    ShizukuState.NOT_INSTALLED -> "Shizuku isn't installed on this phone." to "Get Shizuku"
+                    ShizukuState.NOT_RUNNING -> "Shizuku is installed but not running." to "Open Shizuku"
+                    ShizukuState.NEEDS_PERMISSION -> "Shizuku is running. AppSync needs your permission." to "Allow Shizuku"
+                    ShizukuState.READY -> "Shizuku is ready. Apps install without any dialog." to "Shizuku is ready"
+                }
+                Text(statusText, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedButton(
+                    onClick = vm::enableShizuku,
+                    enabled = vm.shizukuState != ShizukuState.READY,
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text(buttonText) }
+                SwitchRow(
+                    "Install silently with Shizuku",
+                    "Skip the Android install dialog. The first time, Shizuku asks you to allow AppSync.",
+                    vm.shizukuInstall,
+                    vm::changeShizukuInstall
+                )
+            }
+        }
+
+        item {
+            SyncCard {
+                SettingsTitle(Icons.Rounded.Security, "Permissions")
+                PermissionRows(vm, actions)
+            }
+        }
+
+        item {
+            SyncCard {
+                SettingsTitle(Icons.Rounded.Info, "About")
+                Text("AppSync $version", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    "Compare apps between two phones over your local network and send what's missing or newer.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                TextButton(onClick = {
+                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) }
+                }) {
+                    Icon(Icons.Rounded.Security, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Privacy policy")
+                }
+                if (AdsManager.privacyOptionsRequired) {
+                    TextButton(onClick = { context.findActivity()?.let { AdsManager.showPrivacyOptions(it) } }) {
+                        Icon(Icons.Rounded.Info, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Ad privacy choices")
+                    }
+                }
+                TextButton(onClick = {
+                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_URL))) }
+                }) {
+                    Icon(Icons.Rounded.Code, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Project on GitHub")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsTitle(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, tint = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.width(12.dp))
+        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+@Composable
+private fun SwitchRow(title: String, description: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Spacer(Modifier.width(12.dp))
+        Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
