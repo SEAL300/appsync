@@ -26,8 +26,8 @@ import com.appsync.app.net.NetUtils
 import com.appsync.app.shizuku.ShizukuState
 import com.appsync.app.util.formatSize
 
-private const val GITHUB_URL = "https://github.com/SEAL300/SyncDrop"
-private const val PRIVACY_URL = "https://seal300.github.io/SyncDrop/privacy-policy.html"
+private const val GITHUB_URL = "https://github.com/SEAL300/appsync"
+private const val PRIVACY_URL = "https://seal300.github.io/appsync/privacy-policy.html"
 
 @Composable
 fun SettingsScreen(vm: SyncViewModel, actions: PermissionActions) {
