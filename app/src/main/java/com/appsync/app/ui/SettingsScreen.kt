@@ -1,5 +1,8 @@
 package com.appsync.app.ui
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
@@ -29,6 +32,8 @@ import com.appsync.app.util.formatSize
 private const val GITHUB_URL = "https://github.com/SEAL300/appsync"
 private const val PRIVACY_URL = "https://seal300.github.io/appsync/privacy-policy.html"
 private const val WEBSITE_URL = "https://seal300.github.io/appsync/"
+private const val PAYPAL_SUPPORT_URL = "https://www.paypal.com/ncp/payment/9X58FB7C9ZPTW"
+private const val BITCOIN_SUPPORT_ADDRESS = "bc1qydw7v2k44rdhx9729ledhjtku2ygv0pdsukaq33ha8jvd052fplqm5zmq3"
 
 @Composable
 fun SettingsScreen(vm: SyncViewModel, actions: PermissionActions) {
@@ -176,6 +181,52 @@ private fun SettingsList(vm: SyncViewModel, actions: PermissionActions, modifier
                     "Skip the Android install dialog. The first time, Shizuku asks you to allow AppSync.",
                     vm.shizukuInstall,
                     vm::changeShizukuInstall
+                )
+            }
+        }
+
+        if (BuildConfig.SHIZUKU_ENABLED) item {
+            SyncCard {
+                SettingsTitle(Icons.Rounded.Favorite, "Support AppSync")
+                Text(
+                    "If AppSync is useful to you, you can support its continued development. Contributions are completely optional.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                OutlinedButton(
+                    onClick = {
+                        runCatching {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PAYPAL_SUPPORT_URL)))
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Rounded.Favorite, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Donate with PayPal")
+                }
+                Text("Bitcoin (BTC) · Bitcoin network", style = MaterialTheme.typography.titleSmall)
+                Text(
+                    BITCOIN_SUPPORT_ADDRESS,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                OutlinedButton(
+                    onClick = {
+                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        clipboard.setPrimaryClip(ClipData.newPlainText("AppSync Bitcoin donation address", BITCOIN_SUPPORT_ADDRESS))
+                        android.widget.Toast.makeText(context, "Bitcoin address copied", android.widget.Toast.LENGTH_SHORT).show()
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Rounded.ContentCopy, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Copy Bitcoin address")
+                }
+                Text(
+                    "Please verify the address and network before sending. Bitcoin transactions cannot generally be reversed.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
