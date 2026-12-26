@@ -1,5 +1,6 @@
 # AppSync
 
+<<<<<<< HEAD
 Compare the apps on two Android phones over your local network (hotspot / Wi-Fi), then send, receive, save or install
 the ones that are missing or newer. Handles normal `.apk` files and split apps (`.zip`).
 
@@ -26,3 +27,7 @@ git branch -M main
 git remote add origin https://github.com/SEAL300/SyncDrop.git
 git push -u origin main
 ```
+=======
+Android app for sharing and synchronizing installed APKs over a local network.
+
+>>>>>>> 025244032c6c64ef557d3fded0ffd8a626aa199c
