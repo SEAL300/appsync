@@ -11,7 +11,7 @@ import org.junit.Test
 class TransferHttpStreamsTest {
     @Test
     fun chunkedInputReadsMultipleChunksAndIgnoresExtensionsAndTrailers() {
-        val wire = "3;name=value\\r\\nabc\\r\\n2\\r\\nde\\r\\n0\\r\\nX-Checksum: ok\\r\\n\\r\\n"
+        val wire = "3;name=value\r\nabc\r\n2\r\nde\r\n0\r\nX-Checksum: ok\r\n\r\n"
         val decoded = ChunkedInputStream(ByteArrayInputStream(wire.toByteArray(Charsets.US_ASCII)))
 
         assertArrayEquals("abcde".toByteArray(), decoded.readBytes())
@@ -21,26 +21,26 @@ class TransferHttpStreamsTest {
     @Test
     fun chunkedInputRejectsNegativeAndMalformedChunkSizes() {
         assertThrows(IOException::class.java) {
-            ChunkedInputStream(ByteArrayInputStream("-1\\r\\n".toByteArray())).read()
+            ChunkedInputStream(ByteArrayInputStream("-1\r\n".toByteArray())).read()
         }
         assertThrows(IOException::class.java) {
-            ChunkedInputStream(ByteArrayInputStream("not-hex\\r\\n".toByteArray())).read()
+            ChunkedInputStream(ByteArrayInputStream("not-hex\r\n".toByteArray())).read()
         }
     }
 
     @Test
     fun chunkedInputRejectsInvalidTerminatorAndTruncatedBody() {
         assertThrows(IOException::class.java) {
-            ChunkedInputStream(ByteArrayInputStream("1\\r\\naXX".toByteArray())).readBytes()
+            ChunkedInputStream(ByteArrayInputStream("1\r\naXX".toByteArray())).readBytes()
         }
         assertThrows(IOException::class.java) {
-            ChunkedInputStream(ByteArrayInputStream("4\\r\\nab".toByteArray())).readBytes()
+            ChunkedInputStream(ByteArrayInputStream("4\r\nab".toByteArray())).readBytes()
         }
     }
 
     @Test
     fun chunkedInputHonorsZeroLengthRead() {
-        val input = ChunkedInputStream(ByteArrayInputStream("0\\r\\n\\r\\n".toByteArray()))
+        val input = ChunkedInputStream(ByteArrayInputStream("0\r\n\r\n".toByteArray()))
         assertEquals(0, input.read(ByteArray(4), 0, 0))
         assertEquals(-1, input.read())
     }
