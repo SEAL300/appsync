@@ -25,6 +25,7 @@ Last updated: 2026-12-27
   - `./gradlew assemblePlayDebug`
   - `./gradlew bundlePlayRelease -PplayBuild=true`
 - The Play bundle command uses API 36 configuration. A Play release requires the local AdMob and signing configuration described in `keystore.properties.example` and the release checklist.
+- GitHub Actions workflow `.github/workflows/android-build.yml` runs on pushes, pull requests, and manual dispatch. It uses JDK 17, Android SDK, Gradle wrapper validation, a clean GitHub debug/release build, and GitHub debug unit tests; it uploads both APKs as a workflow artifact.
 
 ## Product capabilities documented in the repository
 - Local Wi-Fi/hotspot discovery and device pairing using QR codes or pairing codes.
@@ -72,19 +73,21 @@ The Settings screen on `main` includes:
 - Keep the app's About links and repository website URLs synchronized when URLs change.
 
 ## Verification status
-- Source files and documentation are present on the GitHub `main` branch.
-- Do **not** assume the latest source has passed a full build. The user previously encountered an AndroidIDE AAPT2 daemon startup failure during resource processing; this appears to be an environment/toolchain issue, but the build has not been independently verified as successful.
-- After source changes, build and test both relevant variants where possible, and test transfers/installations on at least two physical Android devices.
-- Verify PayPal link launch and Bitcoin copy behavior in a GitHub-flavor build.
+- GitHub Actions run #3 for commit `759870708b1b18710446893756b21a91ce17da2b` completed successfully.
+- Verified steps include JDK 17 and Android SDK setup, Gradle wrapper validation, `clean`, `assembleGithubDebug`, `assembleGithubRelease`, and `testGithubDebugUnitTest`.
+- The `appsync-github-apks` artifact uploaded successfully (18.9 MB; artifact retention expires 2027-01-10).
+- This verifies the GitHub-flavor CI build and unit-test task, not Play-variant configuration or physical-device transfer/install behavior.
+- Still verify transfers/installations on at least two physical Android devices, and verify PayPal launch and Bitcoin copy behavior in a GitHub-flavor build.
 
 ## Next priorities
-1. Establish repeatable successful builds and automated tests in a compatible Android SDK/JDK environment.
-2. Complete and test interrupted-transfer recovery using HTTP Range/resume.
-3. Add stronger transport security, preferably authenticated encrypted device-to-device transfers.
-4. Improve ABI and minimum Android version compatibility checks before transfer.
-5. Expand protocol, malformed-request, and end-to-end tests.
-6. Review localization and right-to-left layouts.
-7. Improve multi-app migration workflow and transfer history after core reliability/security work.
+1. Build the Play variant with API 36 configuration and validate required local AdMob/signing configuration.
+2. Expand protocol tests for HTTP framing, malformed requests, cancellation, retries, and large transfers.
+3. Test transfers and installs between at least two physical Android devices across Wi-Fi and hotspot scenarios.
+4. Complete and test interrupted-transfer recovery using HTTP Range/resume.
+5. Add stronger transport security, preferably authenticated encrypted device-to-device transfers.
+6. Improve ABI and minimum Android version compatibility checks before transfer.
+7. Review localization and right-to-left layouts.
+8. Improve multi-app migration workflow and transfer history after core reliability/security work.
 
 ## Working rules for future changes
 - Inspect the current `main` branch before editing; do not rely on stale local copies.
