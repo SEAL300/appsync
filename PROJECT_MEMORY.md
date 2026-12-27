@@ -12,10 +12,10 @@ Last updated: 2026-12-27
 - Android package migration from the former SyncDrop identity to `com.appsync.app` is a new Android identity; it does not update an installation using the old package ID.
 
 ## Brand identity
-- Official visual direction: dark navy/black backgrounds with a cyan-to-blue-to-violet gradient loop/knot symbol and a clean white APPSYNC wordmark.
-- Scalable brand artwork is stored in `docs/assets/appsync-logo.svg` and `docs/assets/appsync-app-icon.svg`.
-- The square icon artwork is 1024×1024 SVG viewBox artwork; the Play listing export should be 512×512 px.
-- The website and README use these public assets.
+- Official visual direction: dark navy/black backgrounds with a translucent cyan-to-blue-to-violet interwoven knot icon and a clean white APPSYNC wordmark.
+- Official logo artwork: 3072×1728 PNG, uploaded to GitHub issue #2 as https://github.com/user-attachments/assets/2040cef4-d69e-470c-87dc-3e9439aaa296.
+- Official app icon artwork: 1024×1024 PNG, uploaded to GitHub issue #2 as https://github.com/user-attachments/assets/2085431f-d661-40d0-ac88-106e5c863107. A 512×512 variant is also attached to the issue.
+- The repository README and GitHub Pages website use the official uploaded images directly. The source PNGs are currently hosted as GitHub issue attachment assets, not committed as binary files under `docs/assets/`.
 - Android launcher resource integration is still pending: create adaptive foreground artwork with safe-zone padding, legacy density-specific PNGs, monochrome artwork, and adaptive icon XML; verify both product flavors before marking the roadmap item complete.
 
 ## Build configuration
@@ -90,6 +90,7 @@ The Settings screen on `main` includes:
 - GitHub Pages website is deployed from the `docs` directory using GitHub Actions.
 - Settings screen links now point to the AppSync repository and AppSync Pages site.
 - GitHub flavor Settings includes PayPal and Bitcoin support options.
+- README and GitHub Pages now display the official high-resolution logo and app icon from GitHub issue #2.
 - Keep the app's About links and repository website URLs synchronized when URLs change.
 
 ## Verification status
@@ -107,7 +108,7 @@ The Settings screen on `main` includes:
 5. Add stronger transport security, preferably authenticated encrypted device-to-device transfers.
 6. Improve ABI and minimum Android version compatibility checks before transfer.
 7. Review localization and right-to-left layouts.
-8. Integrate and verify the new AppSync launcher icon across adaptive, legacy-density, monochrome, and Play listing resources.
+8. Integrate and verify the official AppSync launcher icon across adaptive, legacy-density, monochrome, and Play listing resources.
 9. Improve multi-app migration workflow and transfer history after core reliability/security work.
 
 ## Working rules for future changes
