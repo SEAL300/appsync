@@ -1,0 +1,146 @@
+name: Publish GitHub release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: "New release tag (for example v2.0.1)"
+        required: true
+        type: string
+      release_name:
+        description: "Release title"
+        required: true
+        default: "AppSync"
+        type: string
+      prerelease:
+        description: "Mark this release as a pre-release"
+        required: true
+        default: false
+        type: boolean
+      release_notes:
+        description: "Optional release notes. Leave blank to use the latest Unreleased section from CHANGELOG.md."
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-release-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    name: Build, verify, and publish GitHub APK
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Validate release tag and ensure it is unused
+        env:
+          RELEASE_TAG: ${{ inputs.tag_name }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Tag must look like v2.0.1 or v2.0.1-rc.1"
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "::error::Tag $RELEASE_TAG already exists. Choose a new version."
+            exit 1
+          fi
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "::error::A release named $RELEASE_TAG already exists."
+            exit 1
+          fi
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install Android SDK platform and build tools
+        run: sdkmanager --install "platforms;android-34" "build-tools;35.0.0"
+
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@v4
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Clean build GitHub release APK and run unit tests
+        run: |
+          bash ./gradlew --no-daemon --stacktrace clean \
+            :app:assembleGithubRelease \
+            :app:testGithubDebugUnitTest
+
+      - name: Prepare release APK
+        id: apk
+        env:
+          RELEASE_TAG: ${{ inputs.tag_name }}
+        run: |
+          set -euo pipefail
+          mapfile -t APK_FILES < <(find app/build/outputs/apk/github/release -maxdepth 1 -type f -name '*.apk' -print)
+          if [[ "${#APK_FILES[@]}" -ne 1 ]]; then
+            echo "::error::Expected exactly one GitHub release APK, found ${#APK_FILES[@]}."
+            exit 1
+          fi
+          mkdir -p dist
+          APK_PATH="dist/AppSync-${RELEASE_TAG}-github.apk"
+          cp "${APK_FILES[0]}" "$APK_PATH"
+          echo "path=$APK_PATH" >> "$GITHUB_OUTPUT"
+          sha256sum "$APK_PATH" | tee dist/SHA256SUMS.txt
+
+      - name: Prepare release notes
+        env:
+          PROVIDED_NOTES: ${{ inputs.release_notes }}
+        run: |
+          set -euo pipefail
+          if [[ -n "${PROVIDED_NOTES//[[:space:]]/}" ]]; then
+            printf '%s\n' "$PROVIDED_NOTES" > dist/release-notes.md
+          else
+            awk '
+              /^## Unreleased/ { in_section=1; next }
+              /^## / && in_section { exit }
+              in_section { print }
+            ' CHANGELOG.md > dist/release-notes.md
+            if [[ ! -s dist/release-notes.md ]]; then
+              echo "::error::No Unreleased section found in CHANGELOG.md and no custom release notes were supplied."
+              exit 1
+            fi
+          fi
+          {
+            printf '\n\n## APK checksum\n\n'
+            printf 'SHA-256: `%s`\n' "$(sha256sum "${{ steps.apk.outputs.path }}" | cut -d ' ' -f1)"
+          } >> dist/release-notes.md
+
+      - name: Publish GitHub release and upload APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag_name }}
+          RELEASE_NAME: ${{ inputs.release_name }}
+          IS_PRERELEASE: ${{ inputs.prerelease }}
+          APK_PATH: ${{ steps.apk.outputs.path }}
+        run: |
+          set -euo pipefail
+          args=(release create "$RELEASE_TAG" "$APK_PATH" dist/SHA256SUMS.txt
+            --title "$RELEASE_NAME"
+            --notes-file dist/release-notes.md
+            --target "$GITHUB_SHA")
+          if [[ "$IS_PRERELEASE" == "true" ]]; then
+            args+=(--prerelease)
+          fi
+          gh "${args[@]}"
