@@ -20,7 +20,8 @@ Resume from the highest-priority unchecked item. Do not mark an item complete un
 
 ## Priority 1 — Reliability and verification
 - [x] Establish a repeatable clean build for `assembleGithubDebug` and `assembleGithubRelease`. GitHub Actions run #3 passed `clean`, both APK assembly tasks, and `testGithubDebugUnitTest`; both APK artifacts uploaded successfully.
-- [ ] Build the Play variant with API 36 configuration and validate required local AdMob/signing configuration.
+- [x] Build the Play Debug variant against API 36 in GitHub Actions and verify Play unit tests pass; CI also verifies that Play release is blocked when local signing/AdMob configuration is missing.
+- [ ] Build and verify a signed Play Release App Bundle using the maintainer's local keystore and real AdMob configuration (never upload these secrets to the repository or chat).
 - [ ] Add/expand tests for HTTP framing, malformed requests, cancellation, retries, and large transfers.
 - [ ] Test transfers and installs between at least two physical Android devices across Wi-Fi and hotspot scenarios.
 - [ ] Verify GitHub-flavor PayPal launch and Bitcoin address copy behavior.
@@ -48,7 +49,7 @@ Resume from the highest-priority unchecked item. Do not mark an item complete un
 
 ## Release automation
 - [x] Add a manual GitHub Actions workflow that clean-builds the GitHub Release APK, runs unit tests, sets APK versionName/versionCode from release inputs, creates a versioned GitHub Release, and uploads the APK plus SHA-256 checksums using the repository-scoped `GITHUB_TOKEN`.
-- [ ] Execute a test release workflow run and verify the created release and uploaded assets.
+- [x] Execute a test release workflow run and verify the created release and uploaded assets (GitHub Actions run #2 succeeded; APK and SHA-256 assets published).
 
 ## Release discipline
 - [ ] Increment versionCode/versionName for each app release.
