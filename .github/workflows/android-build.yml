@@ -63,6 +63,21 @@ jobs:
           :app:assemblePlayDebug
           :app:testPlayDebugUnitTest
 
+      - name: Verify Play release rejects missing local signing and AdMob configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          if bash ./gradlew --no-daemon --stacktrace -PplayBuild=true :app:bundlePlayRelease > play-release-guard.log 2>&1; then
+            echo "::error::Play release unexpectedly succeeded without local signing and AdMob configuration."
+            exit 1
+          fi
+          if ! grep -Fq "Play release configuration is incomplete in local keystore.properties" play-release-guard.log; then
+            cat play-release-guard.log
+            echo "::error::Play release failed for an unexpected reason; configuration guard was not verified."
+            exit 1
+          fi
+          echo "Verified: Play release is blocked when local signing and AdMob values are absent."
+
       - name: Upload GitHub APKs
         uses: actions/upload-artifact@v4
         with:
