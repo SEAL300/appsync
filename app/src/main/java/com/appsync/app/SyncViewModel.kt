@@ -146,6 +146,37 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
     var query by mutableStateOf("")
     var category by mutableStateOf(AppCategory.USER)
     var selected by mutableStateOf<Set<String>>(emptySet()); private set
+    var blacklistedAppPackages by mutableStateOf(
+        prefs.getStringSet("blacklisted_app_packages", emptySet())?.toSet() ?: emptySet()
+    ); private set
+
+    fun isAppBlacklisted(packageName: String): Boolean = packageName in blacklistedAppPackages
+
+    fun toggleAppBlacklist(packageName: String) {
+        val updated = blacklistedAppPackages.toMutableSet().apply {
+            if (!add(packageName)) remove(packageName)
+        }.toSet()
+        blacklistedAppPackages = updated
+        prefs.edit().putStringSet("blacklisted_app_packages", updated).apply()
+        selected = selected - packageName
+        toast(if (packageName in updated) "App hidden from the Apps list" else "App restored to the Apps list")
+    }
+
+    fun blacklistSelected() {
+        val packages = selected.toSet()
+        if (packages.isEmpty()) return
+        val updated = (blacklistedAppPackages + packages).toSet()
+        blacklistedAppPackages = updated
+        prefs.edit().putStringSet("blacklisted_app_packages", updated).apply()
+        selected = emptySet()
+        toast("Hidden ${packages.size} apps from the Apps list")
+    }
+
+    fun restoreBlacklistedApps() {
+        blacklistedAppPackages = emptySet()
+        prefs.edit().remove("blacklisted_app_packages").apply()
+        toast("All blacklisted apps restored")
+    }
 
     // ---------------------------------------------------------------- network
     var localNet by mutableStateOf<NetUtils.LocalNet?>(null); private set
