@@ -3,11 +3,11 @@
 **Share and install Android apps across devices on your local network.**
 
 <p align="center">
-  <img src="docs/assets/appsync-logo.svg" alt="AppSync logo" width="760">
+  <img src="https://github.com/user-attachments/assets/2040cef4-d69e-470c-87dc-3e9439aaa296" alt="Official AppSync logo — 3072 × 1728" width="760">
 </p>
 
 <p align="center">
-  <img src="docs/assets/appsync-app-icon.svg" alt="AppSync app icon" width="180">
+  <img src="https://github.com/user-attachments/assets/2085431f-d661-40d0-ac88-106e5c863107" alt="Official AppSync app icon — 1024 × 1024" width="180">
 </p>
 
 AppSync helps Android devices discover each other over Wi-Fi or a mobile hotspot, compare installed apps, and transfer APKs or split APK packages without relying on a cloud upload service.
@@ -15,7 +15,7 @@ AppSync helps Android devices discover each other over Wi-Fi or a mobile hotspot
 - **Website:** https://seal300.github.io/appsync/
 - **Source code:** https://github.com/SEAL300/appsync
 - **Privacy policy:** https://seal300.github.io/appsync/privacy-policy.html
-- **Brand assets:** [High-resolution logo](docs/assets/appsync-logo.svg) · [1024×1024 app icon](docs/assets/appsync-app-icon.svg)
+- **Official brand artwork:** [Logo PNG (3072×1728)](https://github.com/user-attachments/assets/2040cef4-d69e-470c-87dc-3e9439aaa296) · [App icon PNG (1024×1024)](https://github.com/user-attachments/assets/2085431f-d661-40d0-ac88-106e5c863107)
 
 > **Project status:** GitHub-flavor clean debug/release builds pass in GitHub Actions. The Play Debug variant and unit tests also pass against API 36. A signed Play Release App Bundle and end-to-end transfer/install testing on physical devices still require verification.
 
