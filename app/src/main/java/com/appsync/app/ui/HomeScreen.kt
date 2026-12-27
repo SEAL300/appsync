@@ -382,6 +382,28 @@ private fun ConnectCard(vm: SyncViewModel, onScanQr: () -> Unit, onOpenUpdates: 
                             TextButton(onClick = vm::refreshComparison) { Text("Refresh") }
                             TextButton(onClick = vm::disconnect) { Text("Disconnect") }
                         }
+                        Button(
+                            onClick = vm::startConnectAndSync,
+                            enabled = vm.serverRunning && !vm.isConnectAndSyncRunning,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            if (vm.isConnectAndSyncRunning) {
+                                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
+                                Spacer(Modifier.width(8.dp))
+                                Text("Preparing sync…")
+                            } else {
+                                Icon(Icons.Rounded.Sync, null, Modifier.size(18.dp))
+                                Spacer(Modifier.width(8.dp))
+                                Text("Connect and Sync")
+                            }
+                        }
+                        if (!vm.serverRunning) {
+                            Text(
+                                "Turn on Share this device on both phones to enable two-way sync.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
             }
