@@ -17,6 +17,7 @@ Resume from the highest-priority unchecked item. Do not mark an item complete un
 - [x] GitHub Pages deployment workflow using the repository `docs` directory.
 - [x] Settings About links point to the current AppSync repository, website, and privacy policy.
 - [x] GitHub-flavor-only optional support section with PayPal and BTC copy action.
+- [x] Updated the README and GitHub Pages website to use the official high-resolution AppSync logo (3072×1728) and app icon (1024×1024), provided through GitHub issue attachment assets.
 
 ## Priority 1 — Reliability and verification
 - [x] Establish a repeatable clean build for `assembleGithubDebug` and `assembleGithubRelease`. GitHub Actions run #3 passed `clean`, both APK assembly tasks, and `testGithubDebugUnitTest`; both APK artifacts uploaded successfully.
@@ -43,7 +44,7 @@ Resume from the highest-priority unchecked item. Do not mark an item complete un
 - [ ] Complete string-resource extraction and localization.
 - [ ] Review Arabic and other right-to-left layouts.
 - [ ] Improve received-file metadata and icons.
-- [ ] Update Android launcher branding to the new AppSync knot icon: create a 1024×1024 master, 432×432 adaptive foreground artwork (with safe-zone padding), density-specific legacy launcher PNGs (48, 72, 96, 144, and 192 px), adaptive icon XML/background, monochrome icon, and 512×512 Google Play listing icon; verify both GitHub and Play variants on device.
+- [ ] Update Android launcher branding to the official AppSync knot icon: create a 1024×1024 master, 432×432 adaptive foreground artwork (with safe-zone padding), density-specific legacy launcher PNGs (48, 72, 96, 144, and 192 px), adaptive icon XML/background, monochrome icon, and 512×512 Google Play listing icon; verify both GitHub and Play variants on device.
 - [ ] Consider a streamlined multi-app migration flow.
 - [ ] Consider transfer history and clearer diagnostics.
 - [ ] Continue accessibility, UI consistency, and physical-device testing.
