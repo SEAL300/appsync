@@ -3,11 +3,8 @@ package com.appsync.app.ui.theme
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -51,12 +48,12 @@ private val AppSyncOledColors = AppSyncDarkColors.copy(
     onBackground = Color(0xFFF1F4FA),
     surface = Color.Black,
     onSurface = Color(0xFFF1F4FA),
-    surfaceVariant = Color(0xFF080B12),
+    surfaceVariant = Color.Black,
     surfaceContainerLowest = Color.Black,
-    surfaceContainerLow = Color(0xFF020308),
-    surfaceContainer = Color(0xFF05070D),
-    surfaceContainerHigh = Color(0xFF090D16),
-    surfaceContainerHighest = Color(0xFF101725),
+    surfaceContainerLow = Color.Black,
+    surfaceContainer = Color.Black,
+    surfaceContainerHigh = Color.Black,
+    surfaceContainerHighest = Color.Black,
     outline = Color(0xFF46566E),
     outlineVariant = Color(0xFF344258)
 )
@@ -84,7 +81,7 @@ private val LightColors = lightColorScheme(
 )
 
 @Composable
-fun AppSyncTheme(themeMode: AppThemeMode, dynamicColors: Boolean = false, content: @Composable () -> Unit) {
+fun AppSyncTheme(themeMode: AppThemeMode, accentColor: String = "cyan", content: @Composable () -> Unit) {
     val context = LocalContext.current
     val systemDark = isSystemInDarkTheme()
     val dark = when (themeMode) {
@@ -92,13 +89,20 @@ fun AppSyncTheme(themeMode: AppThemeMode, dynamicColors: Boolean = false, conten
         AppThemeMode.LIGHT -> false
         AppThemeMode.SYSTEM -> systemDark
     }
-    val colors = when {
-        dynamicColors && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && themeMode != AppThemeMode.OLED ->
-            if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        themeMode == AppThemeMode.OLED -> AppSyncOledColors
-        dark -> AppSyncDarkColors
-        else -> LightColors
+    val accent = when (accentColor) {
+        "purple" -> Color(0xFFB77BFF)
+        "green" -> Color(0xFF67D6A3)
+        "orange" -> Color(0xFFFFB86B)
+        "pink" -> Color(0xFFFF83B8)
+        else -> Color(0xFF55C9F2)
     }
+    val baseColors = when (themeMode) {
+        AppThemeMode.OLED -> AppSyncOledColors
+        AppThemeMode.DARK -> AppSyncDarkColors
+        AppThemeMode.LIGHT -> LightColors
+        AppThemeMode.SYSTEM -> if (dark) AppSyncDarkColors else LightColors
+    }
+    val colors = baseColors.copy(primary = accent, surfaceTint = accent)
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
