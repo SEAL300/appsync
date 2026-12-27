@@ -43,6 +43,13 @@ Resume from the highest-priority unchecked item. Do not mark an item complete un
 
 ## Priority 4 — User experience and growth
 ### Home-screen integration and faster reconnection (UI branch)
+### Beta UI follow-up (implemented; verification pending)
+- [ ] Verify the always-visible **Close after complete** control in the Transfers card and confirm the app closes only after all queued work and follow-up auto-install activity finish.
+- [ ] Verify **Sync updated apps** from Share this device: it must exchange only newer compatible versions, never downgrade, and receive/send in the correct direction on both devices.
+- [ ] Verify persistent app blacklisting: Send, Save, Share, and Blacklist actions; hidden apps stay out of Apps lists after restart; Restore hidden apps reverses the filter.
+- [ ] Verify animated app-list item movement, smooth alphabet-index scrolling, pull-to-refresh, and list behavior with large app inventories.
+- [ ] Inspect every text style and disabled/secondary label in Dark and OLED modes on physical screens; confirm readable contrast without breaking Light/System themes.
+
 - [ ] **Future: A. App widgets:** Add a resizable AppSync widget with a Share this device control and a QR/barcode that refreshes when the device address or pairing code changes. Respect Android background and foreground-service rules; never expose a stale pairing code.
 - [ ] **Future: B. Quick Settings tiles:** Add Quick Settings tiles with widget-equivalent actions, such as toggling device sharing and opening/displaying the current pairing QR. Clearly handle tile states and Android tile-addition requirements.
 - [ ] **C. Saved trusted pairings:** Let the user save a named device together with its pairing code and last-known discovery identity/address. Protect pairing credentials at rest, support rename/remove, and revalidate identity/code before reconnecting.
@@ -51,7 +58,7 @@ Resume from the highest-priority unchecked item. Do not mark an item complete un
 - [ ] **F. Automatic mutual sharing after pairing:** After successful QR or manual pairing-code connection, negotiate/enable sharing on both devices where permissions and user settings allow it. Show the resulting sharing state on each device; if the peer does not authorize it or cannot enable it, explain the limitation and retain a safe manual toggle.
 - [ ] Verify widgets, Quick Settings tiles, saved pairings, startup discovery, QR dismissal, and mutual sharing on multiple Android versions and two physical devices. Check reboot, stale addresses/codes, permissions, and background restrictions before marking these tasks complete.
 
-Implementation sequence for the current work: C → D → E → F. A and B remain future roadmap items and are not part of this implementation. Keep all current work on `ui/visual-refresh-dark-light`; do not merge or push these changes to `main`.
+Implementation sequence for the current work: C → D → E → F. A and B remain future roadmap items and are not part of this implementation. Current visual-refresh and pairing work is maintained on `beta`; do not push these changes to `main` unless explicitly requested.
 - [ ] Refine OLED, dark, and light styling without changing app functionality; set Dark as the first-install default and move Share AppSync to an icon-only bottom action. Implementation is on branch `ui/visual-refresh-dark-light`; keep unchecked until clean build and visual verification pass.
 - [ ] Complete string-resource extraction and localization.
 - [ ] Review Arabic and other right-to-left layouts.
