@@ -2,11 +2,20 @@
 
 **Share and install Android apps across devices on your local network.**
 
+<p align="center">
+  <img src="docs/assets/appsync-logo.svg" alt="AppSync logo" width="760">
+</p>
+
+<p align="center">
+  <img src="docs/assets/appsync-app-icon.svg" alt="AppSync app icon" width="180">
+</p>
+
 AppSync helps Android devices discover each other over Wi-Fi or a mobile hotspot, compare installed apps, and transfer APKs or split APK packages without relying on a cloud upload service.
 
 - **Website:** https://seal300.github.io/appsync/
 - **Source code:** https://github.com/SEAL300/appsync
 - **Privacy policy:** https://seal300.github.io/appsync/privacy-policy.html
+- **Brand assets:** [High-resolution logo](docs/assets/appsync-logo.svg) · [1024×1024 app icon](docs/assets/appsync-app-icon.svg)
 
 > **Project status:** GitHub-flavor clean debug/release builds pass in GitHub Actions. The Play Debug variant and unit tests also pass against API 36. A signed Play Release App Bundle and end-to-end transfer/install testing on physical devices still require verification.
 
