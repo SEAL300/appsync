@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — Beta transfer and Apps UI follow-up (2026-12-27)
+- Restored an always-accessible **Close after complete** control in the Transfers card, backed by the existing transfer-completion shutdown behavior.
+- Added **Sync updated apps** to Share this device; it invokes the existing bidirectional comparison flow, which sends only strictly newer compatible versions and avoids downgrades.
+- Added persistent app blacklisting with Send, Save, Share, and Blacklist actions; hidden packages are excluded from the Apps list and can be restored together.
+- Added animated placement for app-list items and a Restore hidden apps action.
+- Increased secondary-text and outline contrast in Dark and OLED palettes.
+- Build, visual inspection, and two-device transfer verification are still required before treating these changes as release-verified.
+
 ## Unreleased
 - Added a GitHub-flavor-only Settings option to set Google Play (`com.android.vending`) as the installer attribution for Shizuku installs. This is attribution only; it does not install through Play Store or grant Play licensing, ownership, or Integrity status.
 - Scanning a valid AppSync QR now automatically starts Share this device on the scanning phone without opening its own QR dialog, then connects to the peer that is already sharing.
