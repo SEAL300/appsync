@@ -6,7 +6,7 @@ Last updated: 2026-12-27
 - App name: **AppSync**.
 - Android namespace and application ID: `com.appsync.app`.
 - Canonical public repository: https://github.com/SEAL300/appsync
-- Default branch: `main`.
+- Default branch: `main`.\n- Active development branch for the current UI/pairing work: `beta`; keep `main` unchanged unless explicitly requested.
 - Project website: https://seal300.github.io/appsync/
 - Privacy policy: https://seal300.github.io/appsync/privacy-policy.html
 - Android package migration from the former SyncDrop identity to `com.appsync.app` is a new Android identity; it does not update an installation using the old package ID.
@@ -56,6 +56,44 @@ Last updated: 2026-12-27
 - Transfer pause, resume controls where supported by the current transfer flow, cancel, retry, progress, speed, and ETA.
 - Received-file management, storage/cache cleanup, app inventory export, and app backup actions.
 - System theme and optional Material You colors.
+
+## Complete product feature inventory (preserve existing behavior)
+
+### Device discovery, pairing, and connection
+- Local Wi-Fi and personal-hotspot networking; local address detection and subnet-aware device discovery, including mDNS advertisement/discovery.
+- Pair/connect using an 8-digit pairing code, QR code/link, manual IP/address entry, nearby-device discovery, and token-authenticated requests.
+- Share this device mode exposes the pairing code, local address, copy actions, and QR display.
+- Saved trusted pairings, startup discovery, per-device auto-sync, automatic QR scanner dismissal, and mutual sharing after pairing are tracked as beta work; do not describe each as complete until device verification is finished.
+
+### App inventory and comparison
+- Scan installed user and system apps; search by app name/package; filter by category, split APK, outdated, and missing status; sort by name, size, and last update.
+- Alphabetical sticky sections and letter-index navigation; pull-to-refresh and app information including package, version, update date, APK-part count, size, and signer fingerprint.
+- Persistent blacklist hides selected packages from the Apps list; the current beta UI supports Send, Save, Share, and Blacklist actions plus restoring all hidden apps.
+- Compare installed apps with a connected peer and distinguish same, newer, older, and missing versions.
+
+### Transfer, receiving, backup, and installation
+- Send APKs and split-APK ZIP packages; receive, save to a chosen folder, share through Android Sharesheet, and install received packages.
+- Track per-app and overall progress, transfer speed, ETA, queued/running/paused/done/failed states, pause/resume, cancel, retry, and clear finished transfers.
+- Automatic receive, optional automatic save/install, install-after-receive, delete-after-install, and optional Shizuku-assisted silent install in the GitHub flavor.
+- Android PackageInstaller sessions support split-package installation; package/signature/version validation protects single APK updates.
+- Export app inventory as CSV; back up installed apps; manage received files and shared cache; view received metadata/icons and clean storage.
+- Close after complete: optional app shutdown after all queued transfer work has finished; the beta UI exposes the control in the Transfers card.
+
+### Automatic update synchronization
+- Connect and Sync compares both devices and sends only strictly newer compatible versions in the correct direction; never downgrade and do not migrate missing apps through this update-only flow.
+- Known signer mismatches are skipped; received packages use the normal validation and automatic-install preference. Unsupported apps, insufficient storage, disconnects, partial retries, and real-device behavior still require testing.
+- Share this device includes a shortcut to the same Sync updated apps flow when a peer is connected.
+
+### Appearance, navigation, and distribution
+- Dark, OLED, Light, and System appearance modes; optional Material You colors; current beta palette uses true-black OLED surfaces and high-contrast text/outlined surfaces.
+- Main destinations include Home, Apps, Updates, Received files, and Settings; Home includes transfer summary, Share this device, Connect/Compare, Connect and Sync, and Share AppSync.
+- GitHub flavor: no ads and optional Shizuku support; Play flavor: ads/consent and no Shizuku.
+- Settings include connection, storage, installation, appearance, permission, About, and optional GitHub-only support controls.
+
+### Roadmap items that must not be mistaken for shipped features
+- App widgets and Quick Settings tiles are future work.
+- Authenticated encrypted transport is future work; current local transfer traffic is plain HTTP and not end-to-end encrypted.
+- HTTP Range resume, full ABI/minimum-Android preflight, additional protocol/security tests, full localization/RTL review, and physical-device verification remain open.
 
 ## Current Settings and distribution links
 The Settings screen on `main` includes:
