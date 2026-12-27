@@ -104,7 +104,7 @@ jobs:
           APK_PATH="dist/AppSync-${RELEASE_TAG}-github.apk"
           cp "${APK_FILES[0]}" "$APK_PATH"
           echo "path=$APK_PATH" >> "$GITHUB_OUTPUT"
-          sha256sum "$APK_PATH" | tee dist/SHA256SUMS.txt
+          (cd dist && sha256sum "AppSync-${RELEASE_TAG}-github.apk" > SHA256SUMS.txt)
 
       - name: Prepare release notes
         env:
