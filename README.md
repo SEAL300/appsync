@@ -4,6 +4,10 @@
 
 AppSync helps Android devices discover each other over Wi-Fi or a mobile hotspot, compare installed apps, and transfer APKs or split APK packages without relying on a cloud upload service.
 
+- **Website:** https://seal300.github.io/appsync/
+- **Source code:** https://github.com/SEAL300/appsync
+- **Privacy policy:** https://seal300.github.io/appsync/privacy-policy.html
+
 > **Project status:** The source code is available. Builds and end-to-end transfers should be tested on physical devices before treating a build as a production release.
 
 ## Features
@@ -104,9 +108,12 @@ The app applies transfer-size, available-storage, pairing, and package metadata 
 
 - Resume support for interrupted large transfers using HTTP Range is not yet complete.
 - Pre-transfer ABI and minimum-Android-version compatibility checks can be improved.
+- Transport encryption is not yet implemented; see the network security note above.
 - Localization and right-to-left layout review remain to be completed.
 - More protocol, malformed-request, and end-to-end tests are needed.
 - Test transfers between multiple physical Android devices before relying on the app for important transfers.
+
+See [PLAN.md](PLAN.md) and [PROJECT_MEMORY.md](PROJECT_MEMORY.md) for development priorities and project context.
 
 ## Contributing
 
