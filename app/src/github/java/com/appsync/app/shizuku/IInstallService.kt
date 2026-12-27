@@ -15,7 +15,7 @@ import android.os.ParcelFileDescriptor
  */
 interface IInstallService : IInterface {
     fun destroy()
-    fun install(file: ParcelFileDescriptor, fileName: String): String
+    fun install(file: ParcelFileDescriptor, fileName: String, showAsPlayStore: Boolean): String
 
     abstract class Stub : Binder(), IInstallService {
         init {
@@ -39,7 +39,8 @@ interface IInstallService : IInterface {
                     data.enforceInterface(DESCRIPTOR)
                     val file = if (data.readInt() != 0) ParcelFileDescriptor.CREATOR.createFromParcel(data) else null
                     val name = data.readString().orEmpty()
-                    val result = if (file == null) "No file received" else install(file, name)
+                    val showAsPlayStore = data.readInt() != 0
+                    val result = if (file == null) "No file received" else install(file, name, showAsPlayStore)
                     reply?.writeNoException()
                     reply?.writeString(result)
                     return true
@@ -75,7 +76,7 @@ private class IInstallServiceProxy(private val remote: IBinder) : IInstallServic
         }
     }
 
-    override fun install(file: ParcelFileDescriptor, fileName: String): String {
+    override fun install(file: ParcelFileDescriptor, fileName: String, showAsPlayStore: Boolean): String {
         val data = Parcel.obtain()
         val reply = Parcel.obtain()
         try {
@@ -83,6 +84,7 @@ private class IInstallServiceProxy(private val remote: IBinder) : IInstallServic
             data.writeInt(1)
             file.writeToParcel(data, 0)
             data.writeString(fileName)
+            data.writeInt(if (showAsPlayStore) 1 else 0)
             remote.transact(TRANSACTION_INSTALL, data, reply, 0)
             reply.readException()
             return reply.readString().orEmpty()
