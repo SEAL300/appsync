@@ -46,7 +46,7 @@ jobs:
 
       - name: Build GitHub debug and release APKs and run unit tests
         run: >-
-          ./gradlew
+          bash ./gradlew
           --no-daemon
           --stacktrace
           clean
