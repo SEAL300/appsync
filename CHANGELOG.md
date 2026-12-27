@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### AppSync visual identity
+- Added a scalable SVG AppSync wordmark and matching square app-icon artwork under `docs/assets/`.
+- Updated the repository README and GitHub Pages website to present the new cyan-to-violet brand identity.
+- Added an unchecked roadmap task for integrating the icon into Android launcher resources and validating the required adaptive, legacy-density, monochrome, and Play listing variants.
+
 ### Automated GitHub releases
 - Successfully executed the manual release workflow; GitHub Actions run #2 published the versioned release with the APK and SHA-256 checksum assets.
 - Added a manual GitHub Actions release workflow that clean-builds the GitHub Release APK and runs debug unit tests before publishing.
