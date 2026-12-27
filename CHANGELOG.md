@@ -1,13 +1,11 @@
 # Changelog
 
 ## Unreleased
-- Updated Android launcher icons to the new AppSync branding across adaptive and legacy launcher resources.
-## Unreleased
 
-### AppSync visual identity
-- Added a scalable SVG AppSync wordmark and matching square app-icon artwork under `docs/assets/`.
-- Updated the repository README and GitHub Pages website to present the new cyan-to-violet brand identity.
-- Added an unchecked roadmap task for integrating the icon into Android launcher resources and validating the required adaptive, legacy-density, monochrome, and Play listing variants.
+### Official AppSync branding
+- Replaced the previous approximate README and website artwork with the official AppSync logo (3072×1728) and app icon (1024×1024) supplied in GitHub issue #2.
+- Updated the GitHub repository README and GitHub Pages website header, hero logo, and favicon to use the official artwork.
+- Kept Android launcher resource integration as an unchecked roadmap item; adaptive, legacy-density, monochrome, and Play listing resources still require implementation and device verification.
 
 ### Automated GitHub releases
 - Successfully executed the manual release workflow; GitHub Actions run #2 published the versioned release with the APK and SHA-256 checksum assets.
