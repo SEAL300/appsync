@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased — Home-screen integration and faster reconnection (2026-12-27)
+## Unreleased
+- Scanning a valid AppSync QR now automatically starts Share this device on the scanning phone without opening its own QR dialog, then connects to the peer that is already sharing.
+- Researched Shizuku/PackageInstaller installer attribution. Android restricts assigning another installer package to callers without `INSTALL_PACKAGES`; AppSync will not impersonate Google Play or bypass Play licensing/Integrity checks. A legitimate GitHub-only compatibility approach remains under investigation. — Home-screen integration and faster reconnection (2026-12-27)
 - App widgets and Quick Settings tiles remain future roadmap items.
 - Current implementation scope is saved trusted pairings, startup discovery with per-device auto-sync, automatic QR scanner dismissal, and mutual sharing after successful pairing (C–F).
 - Work is restricted to `ui/visual-refresh-dark-light`; `main` is intentionally untouched.
