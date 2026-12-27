@@ -143,7 +143,7 @@ fun AppSyncApp(vm: SyncViewModel = rememberAppViewModel()) {
         scope.launch { pagerState.animateScrollToPage(PAGE_HOME) }
     }
 
-    AppSyncTheme(vm.themeMode, vm.dynamicColors) {
+    AppSyncTheme(vm.themeMode, vm.accentColor) {
         val imeOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
         Scaffold(
             modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
