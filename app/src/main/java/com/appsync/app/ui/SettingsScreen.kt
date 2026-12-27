@@ -67,7 +67,16 @@ private fun SettingsList(vm: SyncViewModel, actions: PermissionActions, modifier
                         FilterChip(selected = vm.themeMode == mode, onClick = { vm.setTheme(mode) }, label = { Text(mode.label) })
                     }
                 }
-                SwitchRow("Material You colors", "Use your device wallpaper palette on Android 12+", vm.dynamicColors, vm::updateDynamicColors)
+                Text("Accent color", style = MaterialTheme.typography.labelLarge)
+                val accents = listOf(
+                    "cyan" to "Cyan", "purple" to "Purple", "green" to "Green",
+                    "orange" to "Orange", "pink" to "Pink"
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    accents.forEach { (key, label) ->
+                        FilterChip(selected = vm.accentColor == key, onClick = { vm.setAccentColor(key) }, label = { Text(label) })
+                    }
+                }
             }
         }
 
