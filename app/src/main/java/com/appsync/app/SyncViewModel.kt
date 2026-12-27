@@ -101,7 +101,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
         "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}".trim()
 
     // ---------------------------------------------------------------- settings
-    var themeMode by mutableStateOf(readEnum("theme_mode", AppThemeMode.OLED)); private set
+    var themeMode by mutableStateOf(readEnum("theme_mode", AppThemeMode.DARK)); private set
     var dynamicColors by mutableStateOf(prefs.getBoolean("dynamic_colors", false)); private set
     var connectionMode by mutableStateOf(readEnum("connection_mode", ConnectionMode.HOTSPOT)); private set
     var localNetworkOnly by mutableStateOf(prefs.getBoolean("same_wifi_only", true)); private set
