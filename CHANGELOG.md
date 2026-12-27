@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Connect and Sync (2026-12-27)
+- Added a Home-screen **Connect and Sync** action for connected devices with sharing enabled on both phones.
+- Compares apps installed on both devices and queues only strictly newer versions in the correct direction; it does not migrate missing apps or downgrade apps.
+- Skips apps with known signing-certificate mismatches and uses the existing receive validation and automatic-install preference.
+
+
 ## Unreleased — Home and theme refinement (2026-12-27)
 - Set Dark as the first-install default while preserving OLED, Light, and System choices.
 - Made OLED backgrounds and primary surfaces true black, with subtle elevated surfaces and cyan/violet accents.
