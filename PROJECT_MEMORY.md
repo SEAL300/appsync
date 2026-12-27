@@ -30,7 +30,8 @@ Last updated: 2026-12-27
 ## Automated GitHub release publishing
 - Workflow: `.github/workflows/publish-release.yml`.
 - Trigger: manual `workflow_dispatch` from the `main` branch only.
-- Inputs: new semantic version tag (for example `v2.0.1`), release title, pre-release toggle, and optional custom release notes.
+- Inputs: new semantic version tag (for example `v2.0.1`), integer versionCode greater than the current baseline, release title, pre-release toggle, and optional custom release notes.
+- Sets the APK versionName from the tag (removing the leading `v`) and versionCode from the supplied input.
 - If custom notes are blank, the workflow extracts the `## Unreleased` section from `CHANGELOG.md`.
 - Before publishing it validates tag syntax, rejects existing tags/releases, clean-builds `assembleGithubRelease`, and runs `testGithubDebugUnitTest`.
 - Publishes one APK named `AppSync-<tag>-github.apk` and a `SHA256SUMS.txt` file as release assets.
