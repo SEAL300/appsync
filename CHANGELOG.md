@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### HTTP transfer protocol reliability (in progress)
+- Began the next roadmap task by hardening chunked HTTP body parsing: reject negative/malformed chunk sizes, truncated chunks, and invalid chunk terminators; correctly handle trailers and zero-length reads.
+- Added unit tests for chunked and Content-Length stream boundaries, malformed/truncated chunks, upload size limits, and chunked output/input round trips.
+- CI verification is pending; cancellation/retry integration coverage and end-to-end large-transfer testing remain open.
+
 ### Automated GitHub releases
 - Successfully executed the manual release workflow; GitHub Actions run #2 published the versioned release with the APK and SHA-256 checksum assets.
 - Added a manual GitHub Actions release workflow that clean-builds the GitHub Release APK and runs debug unit tests before publishing.

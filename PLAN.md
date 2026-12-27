@@ -21,8 +21,7 @@ Resume from the highest-priority unchecked item. Do not mark an item complete un
 ## Priority 1 — Reliability and verification
 - [x] Establish a repeatable clean build for `assembleGithubDebug` and `assembleGithubRelease`. GitHub Actions run #3 passed `clean`, both APK assembly tasks, and `testGithubDebugUnitTest`; both APK artifacts uploaded successfully.
 - [x] Build the Play Debug variant against API 36 in GitHub Actions and verify Play unit tests pass; CI also verifies that Play release is blocked when local signing/AdMob configuration is missing.
-- [ ] Build and verify a signed Play Release App Bundle using the maintainer's local keystore and real AdMob configuration (never upload these secrets to the repository or chat).
-- [ ] Add/expand tests for HTTP framing, malformed requests, cancellation, retries, and large transfers.
+- [ ] Add/expand tests for HTTP framing, malformed requests, cancellation, retries, and large transfers (in progress: chunked/content-length stream framing tests and malformed-chunk handling).
 - [ ] Test transfers and installs between at least two physical Android devices across Wi-Fi and hotspot scenarios.
 - [ ] Verify GitHub-flavor PayPal launch and Bitcoin address copy behavior.
 
@@ -58,3 +57,4 @@ Resume from the highest-priority unchecked item. Do not mark an item complete un
 - [ ] Review privacy policy, Play declarations, AdMob consent, and app-ads.txt before Play release.
 - [ ] Confirm release signing configuration is local and never committed.
 - [ ] Publish release notes and attach the correct GitHub APK or Play App Bundle.
+- [ ] **Deferred final step — Play Store signing:** create a Play upload keystore and local `keystore.properties`, then build and verify a signed Play Release App Bundle with real AdMob IDs. The maintainer currently has neither `appsync.jks` nor `keystore.properties`; do not block GitHub-flavor APK reliability work on this item and never commit/upload signing secrets.

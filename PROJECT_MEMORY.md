@@ -93,14 +93,19 @@ The Settings screen on `main` includes:
 - Still verify transfers/installations on at least two physical Android devices, and verify PayPal launch and Bitcoin copy behavior in a GitHub-flavor build.
 
 ## Next priorities
-1. Build and verify a signed Play Release App Bundle using the maintainer's local AdMob and signing configuration.
-2. Expand protocol tests for HTTP framing, malformed requests, cancellation, retries, and large transfers.
-3. Test transfers and installs between at least two physical Android devices across Wi-Fi and hotspot scenarios.
-4. Complete and test interrupted-transfer recovery using HTTP Range/resume.
-5. Add stronger transport security, preferably authenticated encrypted device-to-device transfers.
-6. Improve ABI and minimum Android version compatibility checks before transfer.
-7. Review localization and right-to-left layouts.
-8. Improve multi-app migration workflow and transfer history after core reliability/security work.
+1. Expand protocol tests for HTTP framing, malformed requests, cancellation, retries, and large transfers.
+2. Test transfers and installs between at least two physical Android devices across Wi-Fi and hotspot scenarios.
+3. Complete and test interrupted-transfer recovery using HTTP Range/resume.
+4. Add stronger transport security, preferably authenticated encrypted device-to-device transfers.
+5. Improve ABI and minimum Android version compatibility checks before transfer.
+6. Review localization and right-to-left layouts.
+7. Improve multi-app migration workflow and transfer history after core reliability/security work.
+
+## Deferred final step — Play Store signing
+- The maintainer does not currently have `appsync.jks` or `keystore.properties`.
+- Leave signed Play Release App Bundle creation/verification until the final release-preparation step; continue building and stabilizing the full-featured GitHub flavor in the meantime.
+- When resumed, create a new Play upload keystore locally, configure `keystore.properties` with real AdMob values, and build `bundlePlayRelease -PplayBuild=true`.
+- Never upload or commit the keystore, passwords, or private signing configuration.
 
 ## Working rules for future changes
 - Inspect the current `main` branch before editing; do not rely on stale local copies.

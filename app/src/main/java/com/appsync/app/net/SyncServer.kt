@@ -444,10 +444,10 @@ async function download(app){status.textContent='Preparing '+app.appName+'…';t
     }
 }
 
-private const val MAX_LINE = 8192
+internal const val MAX_LINE = 8192
 
 /** Reads one CRLF/LF terminated line byte by byte (so the body can still be read from the same stream). */
-private fun readAsciiLine(input: InputStream): String? {
+internal fun readAsciiLine(input: InputStream): String? {
     val sb = StringBuilder()
     while (true) {
         val b = input.read()
@@ -458,7 +458,7 @@ private fun readAsciiLine(input: InputStream): String? {
     }
 }
 
-private class LimitedInputStream(private val src: InputStream, private var left: Long) : InputStream() {
+internal class LimitedInputStream(private val src: InputStream, private var left: Long) : InputStream() {
     override fun read(): Int {
         if (left <= 0) return -1
         val r = src.read()
@@ -467,6 +467,8 @@ private class LimitedInputStream(private val src: InputStream, private var left:
     }
 
     override fun read(b: ByteArray, off: Int, len: Int): Int {
+        if (off < 0 || len < 0 || len > b.size - off) throw IndexOutOfBoundsException()
+        if (len == 0) return 0
         if (left <= 0) return -1
         val n = src.read(b, off, minOf(len.toLong(), left).toInt())
         if (n > 0) left -= n
@@ -474,7 +476,7 @@ private class LimitedInputStream(private val src: InputStream, private var left:
     }
 }
 
-private class ChunkedInputStream(private val src: InputStream) : InputStream() {
+internal class ChunkedInputStream(private val src: InputStream) : InputStream() {
     private var remaining = 0L
     private var finished = false
 
@@ -484,29 +486,40 @@ private class ChunkedInputStream(private val src: InputStream) : InputStream() {
     }
 
     override fun read(b: ByteArray, off: Int, len: Int): Int {
+        if (off < 0 || len < 0 || len > b.size - off) throw IndexOutOfBoundsException()
+        if (len == 0) return 0
         if (finished) return -1
         if (remaining == 0L) {
             val header = readAsciiLine(src) ?: throw IOException("Unexpected end of upload")
-            val size = header.substringBefore(';').trim().toLongOrNull(16) ?: throw IOException("Bad chunk header")
+            val sizeText = header.substringBefore(';').trim()
+            val size = sizeText.toLongOrNull(16)?.takeIf { it >= 0L }
+                ?: throw IOException("Bad chunk header")
             if (size == 0L) {
-                finished = true
                 while (true) {
-                    val trailer = readAsciiLine(src) ?: break
+                    val trailer = readAsciiLine(src) ?: throw IOException("Unexpected end of chunked upload")
                     if (trailer.isEmpty()) break
                 }
+                finished = true
                 return -1
             }
             remaining = size
         }
         val n = src.read(b, off, minOf(len.toLong(), remaining).toInt())
         if (n < 0) throw IOException("Upload was cut off")
+        if (n == 0) return 0
         remaining -= n
-        if (remaining == 0L) readAsciiLine(src) // CRLF after each chunk
+        if (remaining == 0L) {
+            val cr = src.read()
+            val lf = src.read()
+            if (cr != '\r'.code || lf != '\n'.code) {
+                throw IOException("Invalid chunk terminator")
+            }
+        }
         return n
     }
 }
 
-private class ChunkedOutputStream(private val out: OutputStream) : OutputStream() {
+internal class ChunkedOutputStream(private val out: OutputStream) : OutputStream() {
     override fun write(b: Int) {
         write(byteArrayOf(b.toByte()), 0, 1)
     }
@@ -538,7 +551,7 @@ private const val AUTH_LOCKOUT_MS = 60_000L
 private const val MAX_UPLOAD_BYTES = 2L * 1024L * 1024L * 1024L
 private const val MIN_DISK_RESERVE_BYTES = 16L * 1024L * 1024L
 
-private class MaxBytesInputStream(private val source: InputStream, private val maxBytes: Long) : InputStream() {
+internal class MaxBytesInputStream(private val source: InputStream, private val maxBytes: Long) : InputStream() {
     private var count = 0L
     override fun read(): Int {
         val value = source.read()
@@ -546,6 +559,8 @@ private class MaxBytesInputStream(private val source: InputStream, private val m
         return value
     }
     override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+        if (offset < 0 || length < 0 || length > buffer.size - offset) throw IndexOutOfBoundsException()
+        if (length == 0) return 0
         val value = source.read(buffer, offset, minOf(length.toLong(), (maxBytes - count + 1).coerceAtLeast(1L)).toInt())
         if (value > 0) {
             count += value
