@@ -46,8 +46,12 @@ Resume from the highest-priority unchecked item. Do not mark an item complete un
 - [ ] Consider transfer history and clearer diagnostics.
 - [ ] Continue accessibility, UI consistency, and physical-device testing.
 
+## Release automation
+- [x] Add a manual GitHub Actions workflow that clean-builds the GitHub Release APK, runs unit tests, creates a versioned GitHub Release, and uploads the APK plus SHA-256 checksums using the repository-scoped `GITHUB_TOKEN`.
+- [ ] Execute a test release workflow run and verify the created release and uploaded assets.
+
 ## Release discipline
-- [ ] Increment versionCode/versionName for each release.
+- [ ] Increment versionCode/versionName for each app release.
 - [ ] Run clean builds and relevant unit/integration tests.
 - [ ] Test installation and upgrade behavior on physical devices.
 - [ ] Review privacy policy, Play declarations, AdMob consent, and app-ads.txt before Play release.
