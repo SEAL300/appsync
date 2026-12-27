@@ -26,6 +26,7 @@ Resume from the highest-priority unchecked item. Do not mark an item complete un
 - [ ] Add/expand tests for HTTP framing, malformed requests, cancellation, retries, and large transfers.
 - [ ] Test transfers and installs between at least two physical Android devices across Wi-Fi and hotspot scenarios.
 - [ ] Verify GitHub-flavor PayPal launch and Bitcoin address copy behavior.
+- [ ] Verify the GitHub-only Shizuku installer-attribution option on supported Android versions. It sets `com.android.vending` as the Package Manager installer attribution; it does not provide Play Store licensing, ownership, or Play Integrity guarantees.
 
 ## Priority 2 — Transfer recovery and compatibility
 - [ ] Implement and test HTTP Range-based resume for interrupted large transfers.
