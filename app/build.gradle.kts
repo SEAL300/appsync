@@ -7,15 +7,6 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-// Two variants (product flavors):
-//   github = the full app, every feature (Shizuku silent install), no ads
-//   play   = Google Play version: ads + consent, no Shizuku
-// Play release bundle:   ./gradlew bundlePlayRelease -PplayBuild=true     (-PplayBuild targets Android 16 / API 36)
-// GitHub release APK:    ./gradlew assembleGithubRelease
-val playBuild = (project.findProperty("playBuild") as String?) == "true"
-
-// Optional release key: create keystore.properties next to settings.gradle.kts (see keystore.properties.example).
-// Without it, non-Play release builds are signed with the debug key so the APK still installs.
 val keystoreProps = Properties().apply {
     val file = rootProject.file("keystore.properties")
     if (file.exists()) file.inputStream().use { load(it) }
@@ -29,28 +20,20 @@ val admobBannerId: String = keystoreProps.getProperty("admobBannerId") ?: "ca-ap
 
 android {
     namespace = "com.appsync.app"
-    compileSdk = if (playBuild) 36 else 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.appsync.app"
         minSdk = 24
-        targetSdk = if (playBuild) 36 else 34
+        targetSdk = 36
         versionCode = (project.findProperty("appVersionCode") as String?)?.toIntOrNull() ?: 4
         versionName = (project.findProperty("appVersionName") as String?) ?: "2.0.0"
+        buildConfigField("boolean", "SHIZUKU_ENABLED", "false")
+        buildConfigField("boolean", "ADS_ENABLED", "true")
     }
 
-    flavorDimensions += "distribution"
-    productFlavors {
-        create("github") {
-            dimension = "distribution"
-            buildConfigField("boolean", "SHIZUKU_ENABLED", "true")
-            buildConfigField("boolean", "ADS_ENABLED", "false")
-        }
-        create("play") {
-            dimension = "distribution"
-            buildConfigField("boolean", "SHIZUKU_ENABLED", "false")
-            buildConfigField("boolean", "ADS_ENABLED", "true")
-        }
+    sourceSets {
+        getByName("main") { java.srcDir("src/play/java") }
     }
 
     signingConfigs {
@@ -123,39 +106,31 @@ dependencies {
     implementation("com.google.zxing:core:3.5.3")
     implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
 
-    // Shizuku: silent installs (GitHub build only)
-    "githubImplementation"("dev.rikka.shizuku:api:13.1.5")
-    "githubImplementation"("dev.rikka.shizuku:provider:13.1.5")
-
-    // Ads + Google consent form (Play build only)
-    "playImplementation"("com.google.android.gms:play-services-ads:23.6.0")
-    "playImplementation"("com.google.android.ump:user-messaging-platform:3.1.0")
+    // Google Play ads and consent SDKs
+    "implementation"("com.google.android.gms:play-services-ads:23.6.0")
+    "implementation"("com.google.android.ump:user-messaging-platform:3.1.0")
 }
 
 // Safety net for the file you upload to Google Play. A Play release must never
 // silently fall back to debug signing or use placeholder/test AdMob configuration.
 gradle.taskGraph.whenReady {
-    if (allTasks.any { it.name == "bundlePlayRelease" }) {
-        if (!playBuild) {
-            throw GradleException("Play bundle must be built with -PplayBuild=true (target API 36). Run: ./gradlew bundlePlayRelease -PplayBuild=true")
-        }
-
+    if (allTasks.any { it.name == "bundleRelease" }) {
         val requiredKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword", "admobAppId", "admobBannerId")
         val missingKeys = requiredKeys.filter { keystoreProps.getProperty(it).isNullOrBlank() }
         if (missingKeys.isNotEmpty()) {
-            throw GradleException("Play release configuration is incomplete in local keystore.properties. Missing: ${missingKeys.joinToString()}. See keystore.properties.example.")
+            throw GradleException("Store release configuration is incomplete in local keystore.properties. Missing: ${missingKeys.joinToString()}. See keystore.properties.example.")
         }
 
         val signingFile = rootProject.file(keystoreProps.getProperty("storeFile"))
         if (!signingFile.isFile) {
-            throw GradleException("Play signing keystore was not found at the configured storeFile path. Check local keystore.properties.")
+            throw GradleException("Store signing keystore was not found at the configured storeFile path. Check local keystore.properties.")
         }
 
         val configuredAppId = keystoreProps.getProperty("admobAppId")
         val configuredBannerId = keystoreProps.getProperty("admobBannerId")
         if (configuredAppId == testAppId || configuredBannerId == testBannerId ||
             !configuredAppId.startsWith("ca-app-pub-") || !configuredBannerId.startsWith("ca-app-pub-")) {
-            throw GradleException("Configure real AdMob App ID and banner unit ID in local keystore.properties before building the Play bundle.")
+            throw GradleException("Configure real AdMob App ID and banner unit ID in local keystore.properties before building the Store bundle.")
         }
     }
 }
