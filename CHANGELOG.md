@@ -3,11 +3,18 @@
 ## Unreleased
 
 ### Automated GitHub releases
+- Successfully executed the manual release workflow; GitHub Actions run #2 published the versioned release with the APK and SHA-256 checksum assets.
 - Added a manual GitHub Actions release workflow that clean-builds the GitHub Release APK and runs debug unit tests before publishing.
 - The workflow creates a versioned GitHub Release, attaches the APK and SHA-256 checksum file, and uses the repository-scoped `GITHUB_TOKEN` with `contents: write` permission.
 - Release notes default to this Unreleased changelog section; optional custom notes and pre-release publishing are supported.
 - Release tags set the APK versionName, and a required versionCode input sets the APK versionCode.
 - Added tag-format validation and checks that prevent reusing an existing release tag.
+
+### Play build and release verification
+- Confirmed the Play Debug APK builds against Android API 36 and Play debug unit tests pass in GitHub Actions.
+- Added a CI check that confirms a Play Release bundle is rejected when local signing and AdMob configuration is absent.
+- Added Git ignore rules for `local.properties`, `keystore.properties`, JKS/keystore files, and Android build output so private signing material is not accidentally committed.
+- A signed Play Release App Bundle still requires validation with the maintainer's local keystore and AdMob configuration.
 
 ### CI build verification
 - Fixed GitHub Actions Gradle wrapper invocation by running the wrapper through Bash.
