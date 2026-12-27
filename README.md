@@ -37,11 +37,26 @@ The GitHub variant is the full-featured, ad-free build. Shizuku is optional and 
 
 ## Download
 
-When a GitHub release is published, download the APK from:
+Download the latest published GitHub APK from:
 
 **[AppSync Releases](https://github.com/SEAL300/appsync/releases)**
 
-Choose the `github` APK for the ad-free build with Shizuku support.
+Choose the `*-github.apk` asset for the ad-free build with Shizuku support. Releases also include a SHA-256 checksum file.
+
+## Automated GitHub releases
+
+Maintainers can publish a verified GitHub APK without a personal access token:
+
+1. Open the repository's **Actions** tab.
+2. Select **Publish GitHub release**.
+3. Choose **Run workflow** on the `main` branch.
+4. Enter a new version tag such as `v2.0.1`, a release title, and whether it is a pre-release.
+5. Optionally provide custom release notes. If left blank, the workflow uses the top-level `## Unreleased` section from `CHANGELOG.md`.
+6. Run the workflow.
+
+The workflow clean-builds `assembleGithubRelease`, runs `testGithubDebugUnitTest`, then creates the GitHub Release and uploads the APK plus its SHA-256 checksum. It uses the repository-provided `GITHUB_TOKEN` with only `contents: write` permission. It only runs from `main`, rejects malformed or already-used tags, and does not need a personal access token or committed secret.
+
+The GitHub release APK uses the signing configuration currently defined for the GitHub flavor. Review the signing configuration and test installation/upgrade behavior before distributing a release broadly.
 
 ## Requirements
 
