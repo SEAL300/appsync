@@ -102,7 +102,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
 
     // ---------------------------------------------------------------- settings
     var themeMode by mutableStateOf(readEnum("theme_mode", AppThemeMode.DARK)); private set
-    var dynamicColors by mutableStateOf(prefs.getBoolean("dynamic_colors", false)); private set
+    var accentColor by mutableStateOf(prefs.getString("accent_color", "cyan") ?: "cyan"); private set
     var connectionMode by mutableStateOf(readEnum("connection_mode", ConnectionMode.HOTSPOT)); private set
     var localNetworkOnly by mutableStateOf(prefs.getBoolean("same_wifi_only", true)); private set
     var folderUri by mutableStateOf(prefs.getString("update_folder_uri", null)); private set
@@ -455,9 +455,10 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
         prefs.edit().putString("theme_mode", mode.name).apply()
     }
 
-    fun updateDynamicColors(enabled: Boolean) {
-        dynamicColors = enabled
-        prefs.edit().putBoolean("dynamic_colors", enabled).apply()
+    fun setAccentColor(color: String) {
+        if (color !in setOf("cyan", "purple", "green", "orange", "pink")) return
+        accentColor = color
+        prefs.edit().putString("accent_color", color).apply()
     }
 
     fun selectConnectionMode(mode: ConnectionMode) {
