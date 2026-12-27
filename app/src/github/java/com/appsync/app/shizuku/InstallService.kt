@@ -17,7 +17,7 @@ class InstallService : IInstallService.Stub() {
         exitProcess(0)
     }
 
-    override fun install(file: ParcelFileDescriptor, fileName: String): String {
+    override fun install(file: ParcelFileDescriptor, fileName: String, showAsPlayStore: Boolean): String {
         val tmp = File("/data/local/tmp/appsync_${System.currentTimeMillis()}").apply { mkdirs() }
         return try {
             val apks = ArrayList<File>()
@@ -35,7 +35,7 @@ class InstallService : IInstallService.Stub() {
                 }
             }
             if (apks.isEmpty()) return "No APK files found inside the ZIP"
-            commit(apks)
+            commit(apks, showAsPlayStore)
             ""
         } catch (e: Throwable) {
             e.message ?: e.javaClass.simpleName
@@ -50,9 +50,10 @@ class InstallService : IInstallService.Stub() {
         return target
     }
 
-    private fun commit(apks: List<File>) {
+    private fun commit(apks: List<File>, showAsPlayStore: Boolean) {
         val total = apks.sumOf { it.length() }
-        val (createCode, createOut) = run("pm", "install-create", "-r", "-S", total.toString())
+        val installerArgs = if (showAsPlayStore) arrayOf("-i", "com.android.vending") else emptyArray()
+        val (createCode, createOut) = run(*(arrayOf("pm", "install-create", "-r") + installerArgs + arrayOf("-S", total.toString())))
         val sessionId = Regex("\\[(\\d+)]").find(createOut)?.groupValues?.get(1)
         if (createCode != 0 || sessionId == null) error("Could not start install: ${createOut.trim()}")
         try {
