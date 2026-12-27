@@ -15,5 +15,5 @@ object ShizukuHelper {
     fun requestPermission() {}
     fun addListeners(onStateChanged: () -> Unit, onPermissionResult: (granted: Boolean) -> Unit) {}
     fun removeListeners() {}
-    suspend fun install(context: Context, file: File): String? = "Silent install is not available in this version"
+    suspend fun install(context: Context, file: File, showAsPlayStore: Boolean = false): String? = "Silent install is not available in this version"
 }
