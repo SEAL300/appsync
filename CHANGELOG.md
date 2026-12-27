@@ -1,11 +1,17 @@
 # Changelog
 
+## Unreleased — CI build verification (2026-12-27)
+- Fixed GitHub Actions Gradle wrapper invocation by running the wrapper through Bash.
+- Verified a clean GitHub-flavor CI build: `assembleGithubDebug`, `assembleGithubRelease`, and `testGithubDebugUnitTest` all passed.
+- Uploaded the GitHub debug and release APK artifact successfully.
+- Marked the repeatable GitHub clean-build roadmap item complete; Play-variant validation remains pending.
+
 ## Unreleased — Repository and Settings updates (2026-12-27)
 - Corrected project documentation to use the canonical repository `SEAL300/appsync`.
 - Updated project memory with current repository, website, privacy, build, distribution, security, and verification details.
 - Refreshed the roadmap to prioritize reliable builds, transfer recovery, compatibility checks, transport encryption, and physical-device testing.
 - Documented the GitHub-flavor-only optional PayPal and Bitcoin support section in Settings.
-- Recorded the current verification limitation: the latest source still needs a successful clean build and physical-device testing.
+- Recorded the current verification limitation: physical-device testing and Play-variant validation are still outstanding.
 
 ## 2.0.0 — AppSync modernization
 - Renamed app to AppSync and package ID to `com.appsync.app`.
