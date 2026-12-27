@@ -237,14 +237,12 @@ private fun TransferSummary(
                 progress = { animated },
                 modifier = Modifier.fillMaxWidth().height(10.dp).clip(CircleShape)
             )
-            if (hasActive) {
-                FilterChip(
-                    selected = closeWhenDone,
-                    onClick = onToggleClose,
-                    label = { Text(if (closeWhenDone) "AppSync will close when done" else "Close AppSync when done") },
-                    leadingIcon = { Icon(Icons.Rounded.PowerSettingsNew, null, Modifier.size(18.dp)) }
-                )
-            }
+            FilterChip(
+                selected = closeWhenDone,
+                onClick = onToggleClose,
+                label = { Text(if (closeWhenDone) "Close after complete: On" else "Close after complete: Off") },
+                leadingIcon = { Icon(Icons.Rounded.PowerSettingsNew, null, Modifier.size(18.dp)) }
+            )
             val failed = transfers.count { it.state == TransferState.FAILED }
             if (failed > 0) {
                 Text("$failed failed", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)
@@ -296,6 +294,18 @@ private fun ShareCard(vm: SyncViewModel, onShowQr: () -> Unit) {
                     Text("QR")
                     }
                 }
+            }
+            OutlinedButton(
+                onClick = vm::startConnectAndSync,
+                enabled = vm.peerState is PeerState.Connected && !vm.isConnectAndSyncRunning,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(Icons.Rounded.Sync, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(if (vm.isConnectAndSyncRunning) "Syncing updated apps…" else "Sync updated apps")
+            }
+            if (vm.peerState !is PeerState.Connected) {
+                Text("Connect to the other phone first. Only newer compatible app versions will be exchanged.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
