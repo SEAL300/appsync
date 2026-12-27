@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased — Beta transfer and Apps UI follow-up (2026-12-27)
+- Fixed the app-list item animation to use the supported Compose `Modifier.animateItem()` API so CI compilation can proceed.
 - Restored an always-accessible **Close after complete** control in the Transfers card, backed by the existing transfer-completion shutdown behavior.
 - Added **Sync updated apps** to Share this device; it invokes the existing bidirectional comparison flow, which sends only strictly newer compatible versions and avoids downgrades.
 - Added persistent app blacklisting with Send, Save, Share, and Blacklist actions; hidden packages are excluded from the Apps list and can be restored together.
