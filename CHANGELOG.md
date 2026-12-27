@@ -1,8 +1,9 @@
 # Changelog
 
 ## Unreleased — Home-screen integration and faster reconnection (2026-12-27)
-- Planned app widgets, Quick Settings tiles, saved trusted pairings, startup discovery with per-device auto-sync, automatic QR scanner dismissal, and mutual sharing after successful pairing.
-- Work is sequenced A–F in `PLAN.md` and is restricted to `ui/visual-refresh-dark-light`; `main` is intentionally untouched.
+- App widgets and Quick Settings tiles remain future roadmap items.
+- Current implementation scope is saved trusted pairings, startup discovery with per-device auto-sync, automatic QR scanner dismissal, and mutual sharing after successful pairing (C–F).
+- Work is restricted to `ui/visual-refresh-dark-light`; `main` is intentionally untouched.
 
 
 ## Unreleased — Connect and Sync (2026-12-27)
