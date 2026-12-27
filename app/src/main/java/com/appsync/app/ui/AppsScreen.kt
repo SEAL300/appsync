@@ -52,8 +52,9 @@ fun AppsScreen(vm: SyncViewModel) {
     var missingOnly by remember { mutableStateOf(false) }
     var infoApp by remember { mutableStateOf<AppItem?>(null) }
     val category = vm.category
-    val userCount = remember(apps) { apps.count { !it.isSystemApp } }
-    val systemCount = apps.size - userCount
+    val visibleApps = apps.filterNot { vm.isAppBlacklisted(it.packageName) }
+    val userCount = remember(visibleApps) { visibleApps.count { !it.isSystemApp } }
+    val systemCount = visibleApps.size - userCount
 
     Column(Modifier.fillMaxSize()) {
         Row(
@@ -63,7 +64,7 @@ fun AppsScreen(vm: SyncViewModel) {
             Column(Modifier.weight(1f)) {
                 Text("Apps", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text(
-                    "${apps.size} installed on this device",
+                    "${visibleApps.size} installed on this device",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -128,7 +129,7 @@ fun AppsScreen(vm: SyncViewModel) {
             onRefresh = vm::scanApps,
             modifier = Modifier.weight(1f)
         ) {
-            AppList(vm, category, sortMode, splitOnly, outdatedOnly, missingOnly, onInfo = { infoApp = it })
+            AppList(vm, visibleApps, category, sortMode, splitOnly, outdatedOnly, missingOnly, onInfo = { infoApp = it })
         }
 
         AnimatedVisibility(visible = vm.selected.isNotEmpty()) {
@@ -147,6 +148,7 @@ private fun groupKey(name: String): String {
 @Composable
 private fun AppList(
     vm: SyncViewModel,
+    apps: List<AppItem>,
     category: AppCategory,
     sortMode: AppSortMode,
     splitOnly: Boolean,
@@ -154,7 +156,6 @@ private fun AppList(
     missingOnly: Boolean,
     onInfo: (AppItem) -> Unit
 ) {
-    val apps = vm.apps
     val query = vm.query
     val selected = vm.selected
     val comparison = vm.comparison
@@ -325,8 +326,11 @@ private fun SelectionBar(vm: SyncViewModel, category: AppCategory) {
                 OutlinedButton(onClick = vm::saveSelected, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 8.dp)) {
                     Icon(Icons.Rounded.Save, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text("Save")
                 }
-                OutlinedButton(onClick = vm::shareSelected, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 8.dp)) {
-                    Icon(Icons.Rounded.Share, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text("Share")
+                OutlinedButton(onClick = vm::shareSelected, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 6.dp)) {
+                    Icon(Icons.Rounded.Share, null, Modifier.size(18.dp)); Spacer(Modifier.width(3.dp)); Text("Share")
+                }
+                OutlinedButton(onClick = vm::blacklistSelected, modifier = Modifier.weight(1.1f), contentPadding = PaddingValues(horizontal = 4.dp)) {
+                    Icon(Icons.Rounded.VisibilityOff, null, Modifier.size(18.dp)); Spacer(Modifier.width(3.dp)); Text("Blacklist")
                 }
             }
         }
@@ -357,6 +361,7 @@ private fun AppInfoDialog(app: AppItem, vm: SyncViewModel, onDismiss: () -> Unit
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     TextButton(onClick = { vm.saveToFolder(listOf(app)); onDismiss() }) { Text("Save") }
                     TextButton(onClick = { vm.share(listOf(app)); onDismiss() }) { Text("Share") }
+                    TextButton(onClick = { vm.toggleAppBlacklist(app.packageName); onDismiss() }) { Text("Blacklist") }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     TextButton(onClick = {
