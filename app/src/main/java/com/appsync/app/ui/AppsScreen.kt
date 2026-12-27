@@ -73,7 +73,7 @@ fun AppsScreen(vm: SyncViewModel) {
                 CircularProgressIndicator(Modifier.size(24.dp).padding(2.dp), strokeWidth = 2.dp)
                 Spacer(Modifier.width(12.dp))
             } else {
-                IconButton(onClick = vm::scanApps) { Icon(Icons.Rounded.Refresh, "Rescan apps") }
+                IconButton(onClick = vm::scanApps) { Icon(Icons.Rounded.Refresh, "Rescan apps", tint = MaterialTheme.colorScheme.onSurface) }
             }
         }
 
