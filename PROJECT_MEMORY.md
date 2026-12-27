@@ -19,21 +19,12 @@ Last updated: 2026-12-27
 - Android launcher resource integration is still pending: create adaptive foreground artwork with safe-zone padding, legacy density-specific PNGs, monochrome artwork, and adaptive icon XML; verify both product flavors before marking the roadmap item complete.
 
 ## Build configuration
-- Product flavors:
-  - `github`: Shizuku integration enabled; ads disabled.
-  - `play`: Shizuku disabled; AdMob and UMP consent enabled.
-- Current declared version: `versionCode 4`, `versionName 2.0.0`.
-- Minimum SDK: 24 (Android 7.0).
-- Java/JVM target: 17.
-- Gradle wrapper: 8.13; Android Gradle Plugin: 8.13.0; Kotlin: 2.3.0.
-- Standard build commands:
-  - `./gradlew assembleGithubDebug`
-  - `./gradlew assembleGithubRelease`
-  - `./gradlew assemblePlayDebug`
-  - `./gradlew bundlePlayRelease -PplayBuild=true`
-- The Play bundle command uses API 36 configuration. GitHub Actions has successfully built the Play Debug APK against API 36 and run Play unit tests.
-- CI verifies that `bundlePlayRelease` fails with the explicit missing-configuration guard when local `keystore.properties` is absent. A signed Play Release App Bundle still needs verification with the maintainer's local keystore and real AdMob values.
-- GitHub Actions workflow `.github/workflows/android-build.yml` runs JDK 17, Android SDK setup, wrapper validation, GitHub debug/release builds, Play API 36 debug build, and flavor unit tests.
+- Branch: `store` is Google Play-only; do not add GitHub distribution code or Shizuku SDK/provider here.
+- AdMob and Google UMP SDKs enabled; Shizuku SDK/provider excluded.
+- BuildConfig: `SHIZUKU_ENABLED=false`, `ADS_ENABLED=true`.
+- Android SDK: compile/target API 36; Java/JVM target 17.
+- Build commands: `./gradlew assembleDebug`, `./gradlew bundleRelease` (requires local signing and AdMob configuration).
+- CI builds the Store debug APK, runs `testDebugUnitTest`, and verifies the release-configuration guard.
 
 ## Automated GitHub release publishing
 - Workflow: `.github/workflows/publish-release.yml`.
