@@ -48,8 +48,10 @@ private val AppSyncDarkColors = darkColorScheme(
 
 private val AppSyncOledColors = AppSyncDarkColors.copy(
     background = Color.Black,
+    onBackground = Color(0xFFF1F4FA),
     surface = Color.Black,
-    surfaceVariant = Color(0xFF070A10),
+    onSurface = Color(0xFFF1F4FA),
+    surfaceVariant = Color(0xFF080B12),
     surfaceContainerLowest = Color.Black,
     surfaceContainerLow = Color(0xFF020308),
     surfaceContainer = Color(0xFF05070D),
