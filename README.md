@@ -1,159 +1,180 @@
-# AppSync
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/2040cef4-d69e-470c-87dc-3e9439aaa296" alt="AppSync — Android app sharing" width="100%">
+</p>
 
-**Share and install Android apps across devices on your local network.**
+<h1 align="center">AppSync</h1>
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/2040cef4-d69e-470c-87dc-3e9439aaa296" alt="Official AppSync logo — 3072 × 1728" width="760">
+  <strong>Move Android apps between your devices. Directly. Simply.</strong><br>
+  Discover nearby phones, compare installed apps, and transfer APKs or split APK packages over your local network.
 </p>
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/2085431f-d661-40d0-ac88-106e5c863107" alt="Official AppSync app icon — 1024 × 1024" width="180">
+  <a href="https://github.com/SEAL300/appsync/releases"><img src="https://img.shields.io/github/v/release/SEAL300/appsync?style=for-the-badge&logo=github&color=8B80F9&label=LATEST%20RELEASE" alt="Latest release"></a>
+  <a href="https://github.com/SEAL300/appsync/releases"><img src="https://img.shields.io/github/downloads/SEAL300/appsync/total?style=for-the-badge&logo=android&color=20B8A5&label=DOWNLOADS" alt="Downloads"></a>
+  <a href="https://github.com/SEAL300/appsync/actions/workflows"><img src="https://img.shields.io/github/actions/workflow/status/SEAL300/appsync/android.yml?style=for-the-badge&logo=githubactions&label=BUILD" alt="Build status"></a>
+  <a href="https://seal300.github.io/appsync/"><img src="https://img.shields.io/badge/WEBSITE-OPEN-5B9CF5?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Website"></a>
 </p>
 
-AppSync helps Android devices discover each other over Wi-Fi or a mobile hotspot, compare installed apps, and transfer APKs or split APK packages without relying on a cloud upload service.
+<p align="center">
+  <a href="https://github.com/SEAL300/appsync/releases"><strong>⬇ Download AppSync</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://seal300.github.io/appsync/">Website</a>
+  &nbsp;·&nbsp;
+  <a href="https://seal300.github.io/appsync/privacy-policy.html">Privacy</a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/SEAL300/appsync/issues">Report a problem</a>
+</p>
 
-- **Website:** https://seal300.github.io/appsync/
-- **Source code:** https://github.com/SEAL300/appsync
-- **Privacy policy:** https://seal300.github.io/appsync/privacy-policy.html
-- **Official brand artwork:** [Logo PNG (3072×1728)](https://github.com/user-attachments/assets/2040cef4-d69e-470c-87dc-3e9439aaa296) · [App icon PNG (1024×1024)](https://github.com/user-attachments/assets/2085431f-d661-40d0-ac88-106e5c863107)
+---
 
-> **Project status:** GitHub-flavor clean debug/release builds pass in GitHub Actions. The Play Debug variant and unit tests also pass against API 36. A signed Play Release App Bundle and end-to-end transfer/install testing on physical devices still require verification.
+## What is AppSync?
 
-## Features
+AppSync makes sharing Android apps between your own devices straightforward. Connect phones on the same Wi-Fi network or hotspot, find the apps you need, and send their installation packages directly — without uploading them to an AppSync cloud service.
 
-- Discover nearby devices on the same local network.
-- Pair devices using a QR code or pairing code.
-- Compare apps installed on connected devices.
-- Send and receive APK and split-APK packages.
-- Save, share, and install received packages.
-- Install split APKs together using Android's package installer.
-- Optional Shizuku-assisted silent installation in the GitHub build.
-- Pause, resume, retry, and cancel transfers.
-- View transfer progress, speed, and estimated time.
-- Browse received files and manage stored transfers.
-- Support for Wi-Fi and personal hotspots.
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/2085431f-d661-40d0-ac88-106e5c863107" alt="AppSync app icon" width="112">
+</p>
 
-## Distribution variants
+## ✦ Features
 
-AppSync has two Android product flavors:
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>⌁ Nearby device discovery</h3>
+      Find AppSync devices on your local Wi-Fi network or personal hotspot and connect with a pairing code or QR code.
+    </td>
+    <td width="50%" valign="top">
+      <h3>⇄ Direct app transfer</h3>
+      Send and receive APK files and split-APK packages directly between Android devices.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>▤ Installed app comparison</h3>
+      Compare apps across connected devices to identify what is available to share.
+    </td>
+    <td width="50%" valign="top">
+      <h3>◉ Flexible installation</h3>
+      Use Android's package installer, or optional Shizuku-assisted silent installation in the GitHub build.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>↻ Transfer controls</h3>
+      Track progress, speed and estimated time. Pause, resume, retry or cancel supported transfers.
+    </td>
+    <td width="50%" valign="top">
+      <h3>▣ Local file management</h3>
+      Browse received packages and manage files stored on your device.
+    </td>
+  </tr>
+</table>
 
-| Variant | Intended distribution | Ads | Shizuku |
-| --- | --- | --- | --- |
-| `github` | Direct APK distribution from GitHub | No | Included |
-| `play` | Google Play distribution | AdMob + consent | Not included |
+## Get AppSync
 
-The GitHub variant is the full-featured, ad-free build. Shizuku is optional and requires the Shizuku service and appropriate authorization for supported silent-install operations. Normal Android installation flows remain available.
+<p align="center">
+  <a href="https://github.com/SEAL300/appsync/releases">
+    <img src="https://img.shields.io/badge/DOWNLOAD-LATEST%20APK-8B80F9?style=for-the-badge&logo=android&logoColor=white" alt="Download latest APK">
+  </a>
+</p>
 
-## Download
+1. Open **[Releases](https://github.com/SEAL300/appsync/releases)**.
+2. Download the asset ending in `-github.apk`.
+3. Install it on your Android device. If Android asks, allow installation from your browser or file manager.
 
-Download the latest published GitHub APK from:
+**Tip:** Release assets may also include a SHA-256 checksum so you can verify the downloaded APK.
 
-**[AppSync Releases](https://github.com/SEAL300/appsync/releases)**
+## Build variants
 
-Choose the `*-github.apk` asset for the ad-free build with Shizuku support. Releases also include a SHA-256 checksum file.
+| Variant | Distribution | Ads | Shizuku |
+|:--|:--|:--:|:--:|
+| **GitHub** | Direct APK from GitHub | No | Yes |
+| **Play** | Google Play | Yes | No |
 
-## Automated GitHub releases
+The GitHub variant includes optional Shizuku functionality and is ad-free. The Play variant is maintained separately for Google Play distribution.
 
-Maintainers can publish a verified GitHub APK without a personal access token:
+## How it works
 
-1. Open the repository's **Actions** tab.
-2. Select **Publish GitHub release**.
-3. Choose **Run workflow** on the `main` branch.
-4. Enter a new version tag such as `v2.0.1`, an Android `versionCode` greater than the current value (currently 4), a release title, and whether it is a pre-release.
-5. Optionally provide custom release notes. If left blank, the workflow uses the top-level `## Unreleased` section from `CHANGELOG.md`.
-6. Run the workflow.
+```text
+Phone A                         Phone B
+  │                               │
+  ├──── Discover / pair ──────────┤
+  │       QR code or code         │
+  │                               │
+  ├──── Compare installed apps ───┤
+  │                               │
+  ├──── Transfer APK package ────►│
+  │                               │
+  │                         Install package
+  │                               │
+```
 
-The workflow sets the APK `versionName` from the tag (without the leading `v`) and `versionCode` from your input, clean-builds `assembleGithubRelease`, runs `testGithubDebugUnitTest`, then creates the GitHub Release and uploads the APK plus its SHA-256 checksum. It uses the repository-provided `GITHUB_TOKEN` with only `contents: write` permission. It only runs from `main`, rejects malformed or already-used tags, and does not need a personal access token or committed secret.
+Both devices should be connected to the same trusted Wi-Fi network or hotspot. AppSync transfers files directly over the local network.
 
-The GitHub release APK uses the signing configuration currently defined for the GitHub flavor. Review the signing configuration and test installation/upgrade behavior before distributing a release broadly.
+## Compatibility
 
-## Requirements
-
-- Android 7.0 (API 24) or newer.
-- Both devices connected to the same Wi-Fi network or hotspot for local transfers.
-- Network permissions and any Android permissions requested by the app.
-- Shizuku service only if you want to use its optional installation functionality in the GitHub variant.
+- **Android:** 7.0 (API 24) or newer.
+- **Network:** Same Wi-Fi network or personal hotspot for local discovery and transfer.
+- **Shizuku:** Optional; required only for supported silent-install operations in the GitHub build.
 
 ## Build from source
 
-### Prerequisites
+### Requirements
 
-- Android Studio or a compatible Android Gradle environment.
-- JDK 17.
-- Android SDK installed.
+- Android Studio or a compatible Android Gradle environment
+- JDK 17
+- Android SDK
 
-### GitHub APK
-
-Debug APK:
+### Build the GitHub APK
 
 ```bash
 ./gradlew assembleGithubDebug
-```
-
-Release APK:
-
-```bash
 ./gradlew assembleGithubRelease
 ```
 
-### Google Play build
-
-Debug APK:
+### Build the Google Play variant
 
 ```bash
 ./gradlew assemblePlayDebug
-```
-
-Release Android App Bundle (requires API 36 build configuration):
-
-```bash
 ./gradlew bundlePlayRelease -PplayBuild=true
 ```
 
-The Play release build requires the real AdMob configuration. Add local signing and AdMob values in `keystore.properties` as appropriate. Do not commit signing keys, passwords, or private configuration files.
+The Play release bundle requires the appropriate signing and AdMob configuration. Keep signing keys, passwords and private configuration files out of version control.
 
-The project currently declares:
+## Project status
 
-- Application ID: `com.appsync.app`
-- Version name: `2.0.0`
-- Version code: `4`
-- Minimum SDK: `24`
-- Java target: `17`
+AppSync is actively developed. CI builds and automated tests are used during development; new features still require real-device testing before they can be considered fully verified.
 
-## How transfers work
+See the [development plan](PLAN.md), [changelog](CHANGELOG.md), and [open issues](https://github.com/SEAL300/appsync/issues) for current work.
 
-AppSync runs a transfer server on the local network and uses device discovery and pairing to connect peers. Transfers are intended for devices on the same trusted Wi-Fi network or hotspot.
+## Security and privacy
 
-**Network security note:** Local transfer traffic currently uses plain HTTP and is not end-to-end encrypted. Use AppSync only on a network you trust. Do not use public or untrusted Wi-Fi for sensitive APK transfers.
+- Transfers are designed for direct local-network communication; APKs are not uploaded to an AppSync cloud server.
+- Current transfer traffic uses **plain HTTP and is not end-to-end encrypted**. Use a trusted private network, not public Wi-Fi, when transferring sensitive files.
+- Android's package installer continues to perform package signature verification.
+- The GitHub build does not include the Play variant's advertising SDK.
 
-The app applies transfer-size, available-storage, pairing, and package metadata checks. These checks do not replace Android's own package installer verification.
-
-## Known limitations / roadmap
-
-- Resume support for interrupted large transfers using HTTP Range is not yet complete.
-- Pre-transfer ABI and minimum-Android-version compatibility checks can be improved.
-- Transport encryption is not yet implemented; see the network security note above.
-- Localization and right-to-left layout review remain to be completed.
-- More protocol, malformed-request, and end-to-end tests are needed.
-- Test transfers between multiple physical Android devices before relying on the app for important transfers.
-
-See [PLAN.md](PLAN.md) and [PROJECT_MEMORY.md](PROJECT_MEMORY.md) for development priorities and project context.
+Read the [Privacy Policy](https://seal300.github.io/appsync/privacy-policy.html).
 
 ## Contributing
 
-Bug reports and focused pull requests are welcome. When reporting a problem, include:
+Bug reports and focused pull requests are welcome. When reporting an issue, include:
 
-- Android version and device models.
-- AppSync variant (`github` or `play`).
-- Steps to reproduce the issue.
-- Relevant logs with personal information, pairing codes, tokens, and private file paths removed.
-
-## Privacy
-
-AppSync is designed for direct local-network transfers. It does not require uploading APK files to an AppSync cloud server. The Play variant includes advertising and consent components; the GitHub variant does not include the ads SDK.
-
-See [PRIVACY_POLICY.md](PRIVACY_POLICY.md) for the project's privacy policy.
+- Device model and Android version
+- AppSync variant (GitHub or Play)
+- Steps to reproduce the issue
+- Relevant logs with pairing codes, tokens and personal information removed
 
 ## License
 
 No license has been specified in this repository yet. Unless a license is added, standard copyright restrictions apply.
+
+---
+
+<p align="center">
+  <strong>AppSync</strong><br>
+  <sub>Share apps. Keep control. Stay local.</sub><br>
+  <a href="https://github.com/SEAL300/appsync">GitHub</a> ·
+  <a href="https://seal300.github.io/appsync/">Website</a>
+</p>
