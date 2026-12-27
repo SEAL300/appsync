@@ -16,7 +16,7 @@ Last updated: 2026-12-27
 - Official logo artwork: 3072×1728 PNG, uploaded to GitHub issue #2 as https://github.com/user-attachments/assets/2040cef4-d69e-470c-87dc-3e9439aaa296.
 - Official app icon artwork: 1024×1024 PNG, uploaded to GitHub issue #2 as https://github.com/user-attachments/assets/2085431f-d661-40d0-ac88-106e5c863107. A 512×512 variant is also attached to the issue.
 - The repository README and GitHub Pages website use the official uploaded images directly. The source PNGs are currently hosted as GitHub issue attachment assets, not committed as binary files under `docs/assets/`.
-- Android launcher resource integration is still pending: create adaptive foreground artwork with safe-zone padding, legacy density-specific PNGs, monochrome artwork, and adaptive icon XML; verify both product flavors before marking the roadmap item complete.
+- Android launcher resource integration is still pending: create adaptive foreground artwork with safe-zone padding, legacy density-specific PNGs, monochrome artwork, and adaptive icon XML; verify the relevant branch build before marking the roadmap item complete.
 
 ## Build configuration
 - Branch: `store` is Google Play-only; do not add GitHub distribution code or Shizuku SDK/provider here.
@@ -32,7 +32,7 @@ Last updated: 2026-12-27
 - Inputs: new semantic version tag (for example `v2.0.1`), integer versionCode greater than the current baseline, release title, pre-release toggle, and optional custom release notes.
 - Sets the APK `versionName` from the tag (removing the leading `v`) and versionCode from the supplied input.
 - If custom notes are blank, the workflow extracts the `## Unreleased` section from `CHANGELOG.md`.
-- Before publishing it validates tag syntax, rejects existing tags/releases, clean-builds `assembleGithubRelease`, and runs `testGithubDebugUnitTest`.
+- Before publishing it validates tag syntax, rejects existing tags/releases, clean-builds `assembleRelease`, and runs `testDebugUnitTest` on `beta`.
 - Publishes one APK named `AppSync-<tag>-github.apk` and a `SHA256SUMS.txt` file as release assets.
 - Uses the repository-provided `GITHUB_TOKEN` with workflow permission `contents: write`; no personal access token or committed secret is required.
 - Release automation was verified end-to-end: GitHub Actions run #2 completed successfully and published the versioned release with APK and SHA-256 assets.
@@ -78,7 +78,8 @@ Last updated: 2026-12-27
 ### Appearance, navigation, and distribution
 - Dark, OLED, Light, and System appearance modes; optional Material You colors; current beta palette uses true-black OLED surfaces and high-contrast text/outlined surfaces.
 - Main destinations include Home, Apps, Updates, Received files, and Settings; Home includes transfer summary, Share this device, Connect/Compare, Connect and Sync, and Share AppSync.
-- GitHub flavor: no ads and optional Shizuku support; Play flavor: ads/consent and no Shizuku.
+- `beta` branch: GitHub-only, no ads, optional Shizuku support.
+- `store` branch: Play-only, ads/consent enabled, no Shizuku SDK or provider.
 - Settings include connection, storage, installation, appearance, permission, About, and optional GitHub-only support controls.
 
 ### Roadmap items that must not be mistaken for shipped features
