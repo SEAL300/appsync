@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- Refresh the app's visual system with a deep navy, cyan, and violet palette, gradient ambience, and softer outlined cards.
+- Replace the in-app and adaptive launcher mark with the updated AppSync-inspired ribbon symbol; reduce its launcher foreground footprint for safer icon spacing.
+
+## Unreleased
 
 ### Official AppSync branding
 - Replaced the previous approximate README and website artwork with the official AppSync logo (3072×1728) and app icon (1024×1024) supplied in GitHub issue #2.
