@@ -101,8 +101,7 @@ private fun HomeList(
                 canRetry = vm::canRetry
             )
         }
-        item(key = "share") { ShareCard(vm, onShowQr) }
-        item(key = "connect") { ConnectCard(vm, onScanQr, onOpenUpdates) }
+        item(key = "share") { ShareCard(vm, onShowQr, onScanQr, onOpenUpdates) }
         if (vm.receivedFiles.isNotEmpty()) {
             item(key = "received") { ReceivedCard(vm) }
         }
@@ -252,7 +251,7 @@ private fun TransferSummary(
 }
 
 @Composable
-private fun ShareCard(vm: SyncViewModel, onShowQr: () -> Unit) {
+private fun ShareCard(vm: SyncViewModel, onShowQr: () -> Unit, onScanQr: () -> Unit, onOpenUpdates: () -> Unit) {
     val context = LocalContext.current
     SyncCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -308,18 +307,16 @@ private fun ShareCard(vm: SyncViewModel, onShowQr: () -> Unit) {
                 Text("Connect to the other phone first. Only newer compatible app versions will be exchanged.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Text("Connect to another device", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        ConnectCard(vm, onScanQr, onOpenUpdates)
     }
 }
 
 @Composable
 private fun ConnectCard(vm: SyncViewModel, onScanQr: () -> Unit, onOpenUpdates: () -> Unit) {
     val state = vm.peerState
-    SyncCard {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.SyncAlt, null, tint = MaterialTheme.colorScheme.secondary)
-            Spacer(Modifier.width(12.dp))
-            Text("Connect to another device", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (state !is PeerState.Connected) {
             OutlinedTextField(
                 value = vm.peerInput,
@@ -360,7 +357,7 @@ private fun ConnectCard(vm: SyncViewModel, onScanQr: () -> Unit, onOpenUpdates: 
                     Spacer(Modifier.width(8.dp))
                     Text("Connecting…")
                 } else {
-                    Text("Connect & compare")
+                    Text("Connect")
                 }
             }
 
