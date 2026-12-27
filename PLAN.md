@@ -19,7 +19,7 @@ Resume from the highest-priority unchecked item. Do not mark an item complete un
 - [x] GitHub-flavor-only optional support section with PayPal and BTC copy action.
 
 ## Priority 1 — Reliability and verification
-- [ ] Establish a repeatable clean build for `assembleGithubDebug` and `assembleGithubRelease`.
+- [x] Establish a repeatable clean build for `assembleGithubDebug` and `assembleGithubRelease`. GitHub Actions run #3 passed `clean`, both APK assembly tasks, and `testGithubDebugUnitTest`; both APK artifacts uploaded successfully.
 - [ ] Build the Play variant with API 36 configuration and validate required local AdMob/signing configuration.
 - [ ] Add/expand tests for HTTP framing, malformed requests, cancellation, retries, and large transfers.
 - [ ] Test transfers and installs between at least two physical Android devices across Wi-Fi and hotspot scenarios.
