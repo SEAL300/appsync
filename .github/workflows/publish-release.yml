@@ -46,7 +46,6 @@ jobs:
       - name: Check out main
         uses: actions/checkout@v4
         with:
-          ref: main
           fetch-depth: 0
 
       - name: Validate release tag and ensure it is unused
