@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: "New release tag (for example v2.0.1)"
+        description: "Release version (for example 2.0.1 or v2.0.1; the v prefix is optional)"
         required: true
         type: string
       version_code:
@@ -49,8 +49,9 @@ jobs:
           fetch-depth: 0
 
       - name: Validate release tag and ensure it is unused
+        id: validate
         env:
-          RELEASE_TAG: ${{ inputs.tag_name }}
+          RELEASE_TAG: ${{ steps.validate.outputs.release_tag }}
           APP_VERSION_CODE: ${{ inputs.version_code }}
         run: |
           set -euo pipefail
@@ -58,10 +59,12 @@ jobs:
             echo "::error::version_code must be an integer greater than the current app versionCode (4)."
             exit 1
           fi
-          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
-            echo "::error::Tag must look like v2.0.1 or v2.0.1-rc.1"
+          if [[ ! "$RELEASE_TAG" =~ ^v?([0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?)$ ]]; then
+            echo "::error::Tag must look like 2.0.1, v2.0.1, or 2.0.1-rc.1"
             exit 1
           fi
+          RELEASE_TAG="v${BASH_REMATCH[1]}"
+          echo "release_tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
           if git ls-remote --exit-code --tags origin "refs/tags/$RELEASE_TAG" >/dev/null 2>&1; then
             echo "::error::Tag $RELEASE_TAG already exists. Choose a new version."
             exit 1
@@ -93,7 +96,7 @@ jobs:
 
       - name: Clean build GitHub release APK and run unit tests
         env:
-          RELEASE_TAG: ${{ inputs.tag_name }}
+          RELEASE_TAG: ${{ steps.validate.outputs.release_tag }}
           APP_VERSION_CODE: ${{ inputs.version_code }}
         run: |
           bash ./gradlew --no-daemon --stacktrace clean \
@@ -105,7 +108,7 @@ jobs:
       - name: Prepare release APK
         id: apk
         env:
-          RELEASE_TAG: ${{ inputs.tag_name }}
+          RELEASE_TAG: ${{ steps.validate.outputs.release_tag }}
         run: |
           set -euo pipefail
           mapfile -t APK_FILES < <(find app/build/outputs/apk/github/release -maxdepth 1 -type f -name '*.apk' -print)
@@ -145,7 +148,7 @@ jobs:
 
       - name: Publish GitHub release and upload APK
         env:
-          RELEASE_TAG: ${{ inputs.tag_name }}
+          RELEASE_TAG: ${{ steps.validate.outputs.release_tag }}
           RELEASE_NAME: ${{ inputs.release_name }}
           IS_PRERELEASE: ${{ inputs.prerelease }}
           APK_PATH: ${{ steps.apk.outputs.path }}
