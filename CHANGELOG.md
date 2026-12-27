@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — Home-screen integration and faster reconnection (2026-12-27)
+- Planned app widgets, Quick Settings tiles, saved trusted pairings, startup discovery with per-device auto-sync, automatic QR scanner dismissal, and mutual sharing after successful pairing.
+- Work is sequenced A–F in `PLAN.md` and is restricted to `ui/visual-refresh-dark-light`; `main` is intentionally untouched.
+
+
 ## Unreleased — Connect and Sync (2026-12-27)
 - Added a Home-screen **Connect and Sync** action for connected devices with sharing enabled on both phones.
 - Compares apps installed on both devices and queues only strictly newer versions in the correct direction; it does not migrate missing apps or downgrade apps.
