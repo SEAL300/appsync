@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — Home and theme refinement (2026-12-27)
+- Set Dark as the first-install default while preserving OLED, Light, and System choices.
+- Made OLED backgrounds and primary surfaces true black, with subtle elevated surfaces and cyan/violet accents.
+- Kept the existing Home screen features and moved Share AppSync to a compact icon-only button at the bottom.
+- Reduced the in-app AppSync mark size slightly; retained the official branding assets.
+
+
 ## Unreleased
 - Refresh the app's visual system with a deep navy, cyan, and violet palette, gradient ambience, and softer outlined cards.
 - Replace the in-app and adaptive launcher mark with the updated AppSync-inspired ribbon symbol; reduce its launcher foreground footprint for safer icon spacing.

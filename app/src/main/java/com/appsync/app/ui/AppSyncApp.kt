@@ -25,7 +25,6 @@ import kotlinx.coroutines.Dispatchers
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -147,14 +146,12 @@ fun AppSyncApp(vm: SyncViewModel = rememberAppViewModel()) {
     AppSyncTheme(vm.themeMode, vm.dynamicColors) {
         val imeOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
         Scaffold(
-            modifier = Modifier.fillMaxSize().background(
-                Brush.radialGradient(listOf(Color(0xFF102B43), Color(0xFF0A1425), Color(0xFF050812)))
-            ),
+            modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
             containerColor = Color.Transparent,
             snackbarHost = { SnackbarHost(snackbar) },
             bottomBar = {
                 // Hide the app navigation while typing so the Updates search + tabs sit right above the keyboard.
-                if (!imeOpen) NavigationBar(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f)) {
+                if (!imeOpen) NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                     val updates = vm.visibleComparison?.actionableCount ?: 0
                     NavItem(pagerState.currentPage == PAGE_HOME, "Home", Icons.Rounded.Home) {
                         scope.launch { pagerState.animateScrollToPage(PAGE_HOME) }

@@ -41,6 +41,7 @@ Resume from the highest-priority unchecked item. Do not mark an item complete un
 - [ ] Until encryption is implemented and verified, clearly state that local transfer traffic uses plain HTTP and advise trusted Wi-Fi/hotspot use only.
 
 ## Priority 4 — User experience and growth
+- [ ] Refine OLED, dark, and light styling without changing app functionality; set Dark as the first-install default and move Share AppSync to an icon-only bottom action. Implementation is on branch `ui/visual-refresh-dark-light`; keep unchecked until clean build and visual verification pass.
 - [ ] Complete string-resource extraction and localization.
 - [ ] Review Arabic and other right-to-left layouts.
 - [ ] Improve received-file metadata and icons.

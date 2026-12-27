@@ -47,6 +47,19 @@ fun HomeScreen(
 ) {
     Column(Modifier.fillMaxSize()) {
         HomeList(vm, onScanQr, onShowQr, onOpenUpdates, Modifier.weight(1f))
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            FilledTonalIconButton(
+                onClick = vm::shareThisApp,
+                modifier = Modifier.size(48.dp),
+                shape = CircleShape
+            ) {
+                Icon(Icons.Rounded.Share, contentDescription = "Share AppSync")
+            }
+        }
         AdBanner(Modifier.padding(vertical = 6.dp))
     }
 }
@@ -66,7 +79,6 @@ private fun HomeList(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item(key = "header") { HomeHeader(vm) }
-        item(key = "share_appsync") { ShareThisAppCard(onShare = vm::shareThisApp) }
         item(key = "summary") {
             TransferSummary(
                 transfers = transfers,
@@ -101,10 +113,10 @@ private fun HomeList(
 private fun HomeHeader(vm: SyncViewModel) {
     val net = vm.localNet
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Image(painterResource(R.drawable.ic_appsync_mark), contentDescription = null, modifier = Modifier.size(46.dp))
+        Image(painterResource(R.drawable.ic_appsync_mark), contentDescription = null, modifier = Modifier.size(40.dp))
         Spacer(Modifier.width(12.dp))
         Column {
-            Text("AppSync", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text("AppSync", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
             val networkLabel = when {
                 net == null -> null
                 net.interfaceName.startsWith("wlan") -> "Wi-Fi"
