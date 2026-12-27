@@ -10,6 +10,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -24,6 +25,8 @@ import kotlinx.coroutines.Dispatchers
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
@@ -144,11 +147,14 @@ fun AppSyncApp(vm: SyncViewModel = rememberAppViewModel()) {
     AppSyncTheme(vm.themeMode, vm.dynamicColors) {
         val imeOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
         Scaffold(
-            containerColor = MaterialTheme.colorScheme.background,
+            modifier = Modifier.fillMaxSize().background(
+                Brush.radialGradient(listOf(Color(0xFF102B43), Color(0xFF0A1425), Color(0xFF050812)))
+            ),
+            containerColor = Color.Transparent,
             snackbarHost = { SnackbarHost(snackbar) },
             bottomBar = {
                 // Hide the app navigation while typing so the Updates search + tabs sit right above the keyboard.
-                if (!imeOpen) NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                if (!imeOpen) NavigationBar(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f)) {
                     val updates = vm.visibleComparison?.actionableCount ?: 0
                     NavItem(pagerState.currentPage == PAGE_HOME, "Home", Icons.Rounded.Home) {
                         scope.launch { pagerState.animateScrollToPage(PAGE_HOME) }
