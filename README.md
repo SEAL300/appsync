@@ -8,7 +8,7 @@ AppSync helps Android devices discover each other over Wi-Fi or a mobile hotspot
 - **Source code:** https://github.com/SEAL300/appsync
 - **Privacy policy:** https://seal300.github.io/appsync/privacy-policy.html
 
-> **Project status:** GitHub-flavor clean debug/release builds and debug unit tests pass in GitHub Actions. Play-variant validation and end-to-end transfer/install testing on physical devices are still required before treating a build as a production release.
+> **Project status:** GitHub-flavor clean debug/release builds pass in GitHub Actions. The Play Debug variant and unit tests also pass against API 36. A signed Play Release App Bundle and end-to-end transfer/install testing on physical devices still require verification.
 
 ## Features
 
