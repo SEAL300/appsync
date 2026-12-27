@@ -35,7 +35,7 @@ private val AppSyncDarkColors = darkColorScheme(
     surface = Color(0xFF0B1120),
     onSurface = Color(0xFFF1F4FA),
     surfaceVariant = Color(0xFF101A2B),
-    onSurfaceVariant = Color(0xFFA4B0C3),
+    onSurfaceVariant = Color(0xFFC1CCDD),
     surfaceTint = Color(0xFF55C9F2),
     surfaceContainerLowest = Color(0xFF060A12),
     surfaceContainerLow = Color(0xFF0A1120),
@@ -43,7 +43,7 @@ private val AppSyncDarkColors = darkColorScheme(
     surfaceContainerHigh = Color(0xFF121E31),
     surfaceContainerHighest = Color(0xFF19263A),
     outline = Color(0xFF34445D),
-    outlineVariant = Color(0xFF24344B)
+    outlineVariant = Color(0xFF354762)
 )
 
 private val AppSyncOledColors = AppSyncDarkColors.copy(
@@ -57,8 +57,8 @@ private val AppSyncOledColors = AppSyncDarkColors.copy(
     surfaceContainer = Color(0xFF05070D),
     surfaceContainerHigh = Color(0xFF090D16),
     surfaceContainerHighest = Color(0xFF101725),
-    outline = Color(0xFF29374A),
-    outlineVariant = Color(0xFF1B2636)
+    outline = Color(0xFF46566E),
+    outlineVariant = Color(0xFF344258)
 )
 
 private val LightColors = lightColorScheme(
