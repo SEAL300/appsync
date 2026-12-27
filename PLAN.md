@@ -42,15 +42,15 @@ Resume from the highest-priority unchecked item. Do not mark an item complete un
 
 ## Priority 4 — User experience and growth
 ### Home-screen integration and faster reconnection (UI branch)
-- [ ] **A. App widgets:** Add a resizable AppSync widget with a Share this device control and a QR/barcode that refreshes when the device address or pairing code changes. Respect Android background and foreground-service rules; never expose a stale pairing code.
-- [ ] **B. Quick Settings tiles:** Add Quick Settings tiles with widget-equivalent actions, such as toggling device sharing and opening/displaying the current pairing QR. Clearly handle tile states and Android tile-addition requirements.
+- [ ] **Future: A. App widgets:** Add a resizable AppSync widget with a Share this device control and a QR/barcode that refreshes when the device address or pairing code changes. Respect Android background and foreground-service rules; never expose a stale pairing code.
+- [ ] **Future: B. Quick Settings tiles:** Add Quick Settings tiles with widget-equivalent actions, such as toggling device sharing and opening/displaying the current pairing QR. Clearly handle tile states and Android tile-addition requirements.
 - [ ] **C. Saved trusted pairings:** Let the user save a named device together with its pairing code and last-known discovery identity/address. Protect pairing credentials at rest, support rename/remove, and revalidate identity/code before reconnecting.
 - [ ] **D. Startup discovery and per-device auto-sync:** Search for nearby devices after app launch. Show saved devices when discovered and provide a small per-device auto-sync control beside each device name. Auto-sync must be opt-in per saved device, never run against an unverified identity, and reuse Connect and Sync's no-downgrade/signature/compatibility safeguards.
 - [ ] **E. QR scan completion:** When a valid AppSync pairing QR is recognized, dismiss the scanner automatically and pass the parsed address and pairing code into the connection flow. Keep scanner open for invalid or unrelated QR codes and prevent duplicate connection attempts.
 - [ ] **F. Automatic mutual sharing after pairing:** After successful QR or manual pairing-code connection, negotiate/enable sharing on both devices where permissions and user settings allow it. Show the resulting sharing state on each device; if the peer does not authorize it or cannot enable it, explain the limitation and retain a safe manual toggle.
 - [ ] Verify widgets, Quick Settings tiles, saved pairings, startup discovery, QR dismissal, and mutual sharing on multiple Android versions and two physical devices. Check reboot, stale addresses/codes, permissions, and background restrictions before marking these tasks complete.
 
-Implementation sequence for this group: A → B → C → D → E → F. Keep all work on `ui/visual-refresh-dark-light`; do not merge or push these changes to `main` until explicitly requested.
+Implementation sequence for the current work: C → D → E → F. A and B remain future roadmap items and are not part of this implementation. Keep all current work on `ui/visual-refresh-dark-light`; do not merge or push these changes to `main`.
 - [ ] Refine OLED, dark, and light styling without changing app functionality; set Dark as the first-install default and move Share AppSync to an icon-only bottom action. Implementation is on branch `ui/visual-refresh-dark-light`; keep unchecked until clean build and visual verification pass.
 - [ ] Complete string-resource extraction and localization.
 - [ ] Review Arabic and other right-to-left layouts.
