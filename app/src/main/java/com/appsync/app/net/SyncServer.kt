@@ -511,7 +511,7 @@ internal class ChunkedInputStream(private val src: InputStream) : InputStream() 
         if (remaining == 0L) {
             val cr = src.read()
             val lf = src.read()
-            if (cr != '\\r'.code || lf != '\\n'.code) {
+            if (cr != '\r'.code || lf != '\n'.code) {
                 throw IOException("Invalid chunk terminator")
             }
         }
