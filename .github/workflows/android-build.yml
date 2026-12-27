@@ -15,10 +15,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  github-variant:
-    name: GitHub variant clean build and unit tests
+  android-variants:
+    name: Android clean builds and unit tests
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
 
     steps:
       - name: Check out repository
@@ -35,8 +35,8 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Install Android SDK platform and build tools
-        run: sdkmanager --install "platforms;android-34" "build-tools;35.0.0"
+      - name: Install Android SDK platforms and build tools
+        run: sdkmanager --install "platforms;android-34" "platforms;android-36" "build-tools;35.0.0" "build-tools;36.0.0"
 
       - name: Validate Gradle wrapper
         uses: gradle/actions/wrapper-validation@v4
@@ -54,6 +54,15 @@ jobs:
           :app:assembleGithubRelease
           :app:testGithubDebugUnitTest
 
+      - name: Build Play debug APK against API 36 and run unit tests
+        run: >-
+          bash ./gradlew
+          --no-daemon
+          --stacktrace
+          -PplayBuild=true
+          :app:assemblePlayDebug
+          :app:testPlayDebugUnitTest
+
       - name: Upload GitHub APKs
         uses: actions/upload-artifact@v4
         with:
@@ -61,5 +70,13 @@ jobs:
           path: |
             app/build/outputs/apk/github/debug/*.apk
             app/build/outputs/apk/github/release/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Play API 36 debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: appsync-play-api36-debug
+          path: app/build/outputs/apk/play/debug/*.apk
           if-no-files-found: error
           retention-days: 14
