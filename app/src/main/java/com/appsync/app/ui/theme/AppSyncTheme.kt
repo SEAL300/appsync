@@ -3,6 +3,7 @@ package com.appsync.app.ui.theme
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -90,11 +91,11 @@ fun AppSyncTheme(themeMode: AppThemeMode, accentColor: String = "cyan", content:
         AppThemeMode.SYSTEM -> systemDark
     }
     val accent = when (accentColor) {
-        "purple" -> Color(0xFFB77BFF)
-        "green" -> Color(0xFF67D6A3)
-        "orange" -> Color(0xFFFFB86B)
-        "pink" -> Color(0xFFFF83B8)
-        else -> Color(0xFF55C9F2)
+        "purple" -> if (dark) Color(0xFFB77BFF) else Color(0xFF7541B5)
+        "green" -> if (dark) Color(0xFF67D6A3) else Color(0xFF087A50)
+        "orange" -> if (dark) Color(0xFFFFB86B) else Color(0xFF9A4D00)
+        "pink" -> if (dark) Color(0xFFFF83B8) else Color(0xFFB51F65)
+        else -> if (dark) Color(0xFF55C9F2) else Color(0xFF087FA8)
     }
     val baseColors = when (themeMode) {
         AppThemeMode.OLED -> AppSyncOledColors
@@ -102,7 +103,7 @@ fun AppSyncTheme(themeMode: AppThemeMode, accentColor: String = "cyan", content:
         AppThemeMode.LIGHT -> LightColors
         AppThemeMode.SYSTEM -> if (dark) AppSyncDarkColors else LightColors
     }
-    val colors = baseColors.copy(primary = accent, surfaceTint = accent)
+    val colors = baseColors.copy(primary = accent, surfaceTint = accent, onPrimary = if (dark) Color(0xFF001F2B) else Color.White)
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
@@ -112,6 +113,10 @@ fun AppSyncTheme(themeMode: AppThemeMode, accentColor: String = "cyan", content:
             controller.isAppearanceLightNavigationBars = !dark
             window.statusBarColor = android.graphics.Color.TRANSPARENT
             window.navigationBarColor = android.graphics.Color.TRANSPARENT
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                window.isStatusBarContrastEnforced = false
+                window.isNavigationBarContrastEnforced = false
+            }
         }
     }
     MaterialTheme(colorScheme = colors, content = content)
