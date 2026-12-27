@@ -313,21 +313,24 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             InstallResults.results.collect { result -> pendingInstalls.remove(result.sessionId)?.complete(result) }
         }
-        ShizukuHelper.addListeners(
-            onStateChanged = { refreshShizuku() },
-            onPermissionResult = { granted ->
-                refreshShizuku()
-                if (granted) {
-                    if (pendingShizukuEnable) setShizukuInstallPref(true)
-                    toast("Shizuku permission granted")
-                } else {
-                    toast("Shizuku permission denied")
+        // The Play flavor must not initialize, observe, or query Shizuku at runtime.
+        if (BuildConfig.SHIZUKU_ENABLED) {
+            ShizukuHelper.addListeners(
+                onStateChanged = { refreshShizuku() },
+                onPermissionResult = { granted ->
+                    refreshShizuku()
+                    if (granted) {
+                        if (pendingShizukuEnable) setShizukuInstallPref(true)
+                        toast("Shizuku permission granted")
+                    } else {
+                        toast("Shizuku permission denied")
+                    }
+                    pendingShizukuEnable = false
                 }
-                pendingShizukuEnable = false
-            }
-        )
+            )
+        }
         startServiceWatcher()
-        refreshShizuku()
+        if (BuildConfig.SHIZUKU_ENABLED) refreshShizuku()
         refreshPermissions()
         refreshLocalNet()
         scanApps()
@@ -412,7 +415,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
     override fun onCleared() {
         SyncService.stopHandler = null
         SyncService.closeWhenDoneHandler = null
-        ShizukuHelper.removeListeners()
+        if (BuildConfig.SHIZUKU_ENABLED) ShizukuHelper.removeListeners()
         server.stop()
         stopNsdAdvertisement()
         runCatching { connectivityManager.unregisterNetworkCallback(networkCallback) }
@@ -1528,10 +1531,12 @@ fun shareThisApp() {
 
     // ---------------------------------------------------------------- shizuku actions
     fun refreshShizuku() {
+        if (!BuildConfig.SHIZUKU_ENABLED) return
         shizukuState = ShizukuHelper.state(app)
     }
 
     fun changeShowAsPlayStore(on: Boolean) {
+        if (!BuildConfig.SHIZUKU_ENABLED) return
         showAsPlayStore = on
         prefs.edit().putBoolean("show_as_play_store", on).apply()
     }
@@ -1543,6 +1548,7 @@ fun shareThisApp() {
 
     /** The "Enable Shizuku" button: walks the user through whatever is still missing. */
     fun enableShizuku() {
+        if (!BuildConfig.SHIZUKU_ENABLED) return
         refreshShizuku()
         when (shizukuState) {
             ShizukuState.NOT_INSTALLED -> {
@@ -1559,6 +1565,7 @@ fun shareThisApp() {
     }
 
     private fun requestShizukuPermission() {
+        if (!BuildConfig.SHIZUKU_ENABLED) return
         if (ShizukuHelper.permissionPermanentlyDenied()) {
             pendingShizukuEnable = false
             toast("Allow AppSync inside the Shizuku app")
@@ -1571,6 +1578,7 @@ fun shareThisApp() {
 
     /** The silent-install switch. The first press asks Shizuku for permission. */
     fun changeShizukuInstall(on: Boolean) {
+        if (!BuildConfig.SHIZUKU_ENABLED) return
         if (!on) {
             pendingShizukuEnable = false
             setShizukuInstallPref(false)

@@ -109,7 +109,7 @@ fun AppSyncApp(vm: SyncViewModel = rememberAppViewModel()) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         vm.refreshLocalNet()
         vm.refreshPermissions()
-        vm.refreshShizuku()
+        if (BuildConfig.SHIZUKU_ENABLED) vm.refreshShizuku()
     }
 
     LaunchedEffect(Unit) {
@@ -127,7 +127,7 @@ fun AppSyncApp(vm: SyncViewModel = rememberAppViewModel()) {
                 is UiEvent.OpenUrl -> runCatching {
                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(event.url)))
                 }
-                UiEvent.OpenShizukuApp -> runCatching {
+                UiEvent.OpenShizukuApp -> if (BuildConfig.SHIZUKU_ENABLED) runCatching {
                     context.packageManager.getLaunchIntentForPackage(ShizukuHelper.SHIZUKU_PACKAGE)
                         ?.let { context.startActivity(it) }
                 }
