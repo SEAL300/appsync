@@ -116,6 +116,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
 
     // ---------------------------------------------------------------- shizuku
     var shizukuInstall by mutableStateOf(prefs.getBoolean("shizuku_install", false)); private set
+    var showAsPlayStore by mutableStateOf(prefs.getBoolean("show_as_play_store", false)); private set
     var shizukuState by mutableStateOf(ShizukuState.NOT_RUNNING); private set
     private var pendingShizukuEnable = false
 
@@ -1467,7 +1468,7 @@ fun shareThisApp() {
 
     private suspend fun installOne(file: File, tracker: ProgressTracker, job: Job?): String? {
         if (useShizuku()) {
-            val error = ShizukuHelper.install(app, file)
+            val error = ShizukuHelper.install(app, file, showAsPlayStore)
             if (error != null) throw IOException(error)
             tracker.add(file.length())
             if (deleteAfterInstall) file.delete()
@@ -1495,6 +1496,11 @@ fun shareThisApp() {
     // ---------------------------------------------------------------- shizuku actions
     fun refreshShizuku() {
         shizukuState = ShizukuHelper.state(app)
+    }
+
+    fun changeShowAsPlayStore(on: Boolean) {
+        showAsPlayStore = on
+        prefs.edit().putBoolean("show_as_play_store", on).apply()
     }
 
     private fun setShizukuInstallPref(on: Boolean) {
