@@ -664,6 +664,73 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
         fetchPeer(pairing.baseUrl, code, announce = true)
     }
 
+    var isConnectAndSyncRunning by mutableStateOf(false); private set
+
+    /**
+     * Bidirectional update sync for apps installed on both devices.
+     * Each side sends only when its installed versionCode is strictly newer.
+     * Missing apps are deliberately not migrated by this mode.
+     */
+    fun startConnectAndSync() {
+        val base = connectedBase
+        if (base == null) {
+            toast("Connect to the other device first")
+            return
+        }
+        if (!serverRunning) {
+            toast("Turn on Share this device on both phones before syncing")
+            return
+        }
+        if (isConnectAndSyncRunning) return
+        viewModelScope.launch {
+            isConnectAndSyncRunning = true
+            try {
+                statusText = "Comparing both devices for updates…"
+                val result = withContext(Dispatchers.IO) { PeerClient.fetchApps(base, connectedCode) }
+                result.onFailure {
+                    toast("Sync comparison failed: ${friendly(it)}")
+                    return@onFailure
+                }
+                val (name, latestRemote) = result.getOrThrow()
+                remoteApps = latestRemote
+                peerState = PeerState.Connected(name, latestRemote.size)
+                recomputeComparison()
+                val current = comparison ?: run {
+                    toast("Couldn't compare the connected devices")
+                    return@launch
+                }
+                val remoteMap = latestRemote.associateBy { it.packageName }
+                val localMap = apps.associateBy { it.packageName }
+                val signatureBlocked = current.signatureMismatch
+                val toSend = current.newerHere.filter { item ->
+                    val remote = remoteMap[item.packageName]
+                    remote != null && item.versionCode > remote.versionCode &&
+                        item.packageName !in signatureBlocked
+                }
+                val toReceive = current.newerThere.filter { remote ->
+                    val local = localMap[remote.packageName]
+                    local != null && remote.versionCode > local.versionCode &&
+                        remote.packageName !in signatureBlocked
+                }
+                if (toSend.isEmpty() && toReceive.isEmpty()) {
+                    statusText = "Both devices are up to date"
+                    toast("Both devices are up to date")
+                    return@launch
+                }
+                statusText = "Syncing ${toSend.size} outgoing and ${toReceive.size} incoming app updates…"
+                if (signatureBlocked.isNotEmpty()) {
+                    toast("Skipped ${signatureBlocked.size} app(s) with different signing certificates")
+                }
+                // These enqueue independent send/receive queues. Incoming packages use the
+                // existing validation and install flow; auto-install remains controlled by Settings.
+                if (toSend.isNotEmpty()) sendToPeer(toSend)
+                if (toReceive.isNotEmpty()) receiveFromPeer(toReceive, installAfter = false)
+            } finally {
+                isConnectAndSyncRunning = false
+            }
+        }
+    }
+
     fun refreshComparison() {
         val base = connectedBase ?: return
         fetchPeer(base, connectedCode, announce = true)
