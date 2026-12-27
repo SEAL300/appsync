@@ -182,6 +182,12 @@ private fun SettingsList(vm: SyncViewModel, actions: PermissionActions, modifier
                     vm.shizukuInstall,
                     vm::changeShizukuInstall
                 )
+                SwitchRow(
+                    "Show as installed by Google Play",
+                    "Sets Google Play as the installer attribution for Shizuku installs. This does not install through Play Store or grant Play licensing, ownership, or Integrity status.",
+                    vm.showAsPlayStore,
+                    vm::changeShowAsPlayStore
+                )
             }
         }
 
