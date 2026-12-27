@@ -39,6 +39,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+import com.appsync.app.BuildConfig
 import com.appsync.app.AppSyncApplication
 import com.appsync.app.SyncViewModel
 import com.appsync.app.UiEvent
