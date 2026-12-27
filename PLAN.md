@@ -7,7 +7,7 @@ Resume from the highest-priority unchecked item. Do not mark an item complete un
 
 ## Completed foundation
 - [x] App identity updated to AppSync and application ID/namespace set to `com.appsync.app`.
-- [x] GitHub and Play product flavors separated: GitHub includes Shizuku and no ads; Play includes ads/consent and excludes Shizuku.
+- [x] Distribution branches separated: `beta` is GitHub-only (Shizuku, no ads); `store` is Play-only (ads/consent, no Shizuku).
 - [x] Core local-network APK and split-APK sharing, QR/pair-code pairing, device discovery, app comparison, receive/save/share/install flows.
 - [x] Android PackageInstaller split-package installation and optional Shizuku silent installation in GitHub flavor.
 - [x] Transfer controls and status UI, including progress, speed/ETA, cancellation and retry paths.
@@ -20,7 +20,7 @@ Resume from the highest-priority unchecked item. Do not mark an item complete un
 - [x] Updated the README and GitHub Pages website to use the official high-resolution AppSync logo (3072×1728) and app icon (1024×1024), provided through GitHub issue attachment assets.
 
 ## Priority 1 — Reliability and verification
-- [x] Establish a repeatable clean build for `assembleGithubDebug` and `assembleGithubRelease`. GitHub Actions run #3 passed `clean`, both APK assembly tasks, and `testGithubDebugUnitTest`; both APK artifacts uploaded successfully.
+- [x] Establish a repeatable clean build for `assembleDebug` and `assembleRelease` on `beta`. GitHub Actions run #3 passed `clean`, both APK assembly tasks, and `testDebugUnitTest`; both APK artifacts uploaded successfully.
 - [x] Build the Play Debug variant against API 36 in GitHub Actions and verify Play unit tests pass; CI also verifies that Play release is blocked when local signing/AdMob configuration is missing.
 - [ ] Build and verify a signed Play Release App Bundle using the maintainer's local keystore and real AdMob configuration (never upload these secrets to the repository or chat).
 - [ ] Add/expand tests for HTTP framing, malformed requests, cancellation, retries, and large transfers.
