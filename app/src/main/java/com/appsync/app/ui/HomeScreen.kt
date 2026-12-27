@@ -101,7 +101,7 @@ private fun HomeList(
 private fun HomeHeader(vm: SyncViewModel) {
     val net = vm.localNet
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Image(painterResource(R.drawable.ic_logo), contentDescription = null, modifier = Modifier.size(56.dp))
+        Image(painterResource(R.drawable.ic_launcher_brand), contentDescription = null, modifier = Modifier.size(46.dp))
         Spacer(Modifier.width(12.dp))
         Column {
             Text("AppSync", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
