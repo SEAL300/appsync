@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 520" role="img" aria-labelledby="title desc">
+<title id="title">AppSync logo</title><desc id="desc">Cyan and violet interwoven AppSync symbol with the APPSYNC wordmark.</desc>
+<defs>
+ <linearGradient id="neon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16e8ff"/><stop offset=".48" stop-color="#367cff"/><stop offset="1" stop-color="#d22cff"/></linearGradient>
+ <linearGradient id="white" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff"/><stop offset=".72" stop-color="#e8f3ff"/><stop offset="1" stop-color="#f5eaff"/></linearGradient>
+ <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="13" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<g transform="translate(60 40)" fill="none" stroke="url(#neon)" stroke-width="35" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">
+ <path d="M70 235 C110 150 155 72 226 72 C298 72 336 143 373 211 C411 280 450 352 518 352 C586 352 623 281 585 219 C550 161 482 165 434 215 L188 460 C139 509 70 487 49 433 C27 376 64 321 126 321 L188 321"/>
+ <path d="M225 72 C296 72 336 143 373 211 C411 280 450 352 518 352 C586 352 623 281 585 219 C550 161 482 165 434 215 L188 460 C139 509 70 487 49 433 C27 376 64 321 126 321" opacity=".22" stroke="#fff" stroke-width="7"/>
+</g>
+<text x="680" y="335" font-family="Arial, Helvetica, sans-serif" font-size="190" font-weight="500" letter-spacing="10" fill="url(#white)">APPSYNC</text>
+</svg>
