@@ -51,7 +51,7 @@ jobs:
       - name: Validate release tag and ensure it is unused
         id: validate
         env:
-          RELEASE_TAG: ${{ steps.validate.outputs.release_tag }}
+          RELEASE_TAG: ${{ inputs.tag_name }}
           APP_VERSION_CODE: ${{ inputs.version_code }}
         run: |
           set -euo pipefail
