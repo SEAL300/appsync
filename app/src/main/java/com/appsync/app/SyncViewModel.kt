@@ -455,7 +455,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
         prefs.edit().putString("theme_mode", mode.name).apply()
     }
 
-    fun setAccentColor(color: String) {
+    fun changeAccentColor(color: String) {
         if (color !in setOf("cyan", "purple", "green", "orange", "pink")) return
         accentColor = color
         prefs.edit().putString("accent_color", color).apply()
