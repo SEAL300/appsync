@@ -35,8 +35,8 @@ android {
         applicationId = "com.appsync.app"
         minSdk = 24
         targetSdk = if (playBuild) 36 else 34
-        versionCode = 4
-        versionName = "2.0.0"
+        versionCode = (project.findProperty("appVersionCode") as String?)?.toIntOrNull() ?: 4
+        versionName = (project.findProperty("appVersionName") as String?) ?: "2.0.0"
     }
 
     flavorDimensions += "distribution"
