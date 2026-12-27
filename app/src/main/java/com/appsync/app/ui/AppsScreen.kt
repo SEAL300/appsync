@@ -13,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.animateItemPlacement
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -74,6 +75,17 @@ fun AppsScreen(vm: SyncViewModel) {
                 Spacer(Modifier.width(12.dp))
             } else {
                 IconButton(onClick = vm::scanApps) { Icon(Icons.Rounded.Refresh, "Rescan apps") }
+            }
+        }
+
+        AnimatedVisibility(visible = vm.blacklistedAppPackages.isNotEmpty()) {
+            TextButton(
+                onClick = vm::restoreBlacklistedApps,
+                modifier = Modifier.align(Alignment.End).padding(end = 12.dp)
+            ) {
+                Icon(Icons.Rounded.Visibility, null, Modifier.size(16.dp))
+                Spacer(Modifier.width(4.dp))
+                Text("Restore hidden apps (${vm.blacklistedAppPackages.size})")
             }
         }
 
@@ -215,6 +227,7 @@ private fun AppList(
                             }
                         }
                         items(group, key = { it.packageName }) { app ->
+                            Box(Modifier.animateItemPlacement()) {
                             AppRow(
                                 app = app,
                                 selected = app.packageName in selected,
@@ -224,6 +237,7 @@ private fun AppList(
                                 onInfo = { onInfo(app) },
                                 onInstall = vm::install
                             )
+                            }
                         }
                     }
                     item { Spacer(Modifier.height(8.dp)) }
