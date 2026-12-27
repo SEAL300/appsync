@@ -519,7 +519,7 @@ internal class ChunkedInputStream(private val src: InputStream) : InputStream() 
     }
 }
 
-private class ChunkedOutputStream(private val out: OutputStream) : OutputStream() {
+internal class ChunkedOutputStream(private val out: OutputStream) : OutputStream() {
     override fun write(b: Int) {
         write(byteArrayOf(b.toByte()), 0, 1)
     }
