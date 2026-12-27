@@ -1,30 +1,55 @@
-# AppSync roadmap (resume from the first unchecked step)
+# AppSync roadmap
 
-- [x] 1. OLED pure black theme + 4-page layout (Home, Updates, Apps, Settings); Updates page with Send / Receive / Missing tabs
-- [x] 2. Installer engine: .apk and split .zip via PackageInstaller, install all, success detection, delete file after install
-- [x] 3. Settings switches (auto install, delete after install) + permission onboarding (install apps, notifications, save folder)
-- [x] 4. Shizuku: enable button in Settings, silent install, auto-install-by-Shizuku switch asking permission on first press
-- [x] 5. Background: foreground service (server + transfers + notifications), battery-optimization prompt
-- [~] 6. Repo: .gitignore + README done; push to https://github.com/SEAL300/SyncDrop.git is done by the owner
-- [x] 7. Ads (AdMob + UMP consent), privacy policy, Play build switch (-PlayBuild), release checklist. Owner still has to: real AdMob ids, email in privacy policy, GitHub Pages, real keystore, Play Console forms (see RELEASE_CHECKLIST.md)
+Canonical repository: https://github.com/SEAL300/appsync  
+Project website: https://seal300.github.io/appsync/
 
-## Round 2
-- [x] A. Two variants: github (full, Shizuku, no ads) and play (ads + consent, no Shizuku)
-- [x] B. Pause / resume / cancel per app and for all (Home transfers list)
-- [x] C. Save received apps to the save folder (per file, "Save all", and an auto-save switch)
-- [x] D. "Close when done" (Home chip + notification action): stops sharing, service and the app process when all transfers finish
-- [x] E. Privacy policy email, app-ads.txt, release checklist for both variants
+Resume from the highest-priority unchecked item. Do not mark an item complete until it has been implemented and verified.
 
+## Completed foundation
+- [x] App identity updated to AppSync and application ID/namespace set to `com.appsync.app`.
+- [x] GitHub and Play product flavors separated: GitHub includes Shizuku and no ads; Play includes ads/consent and excludes Shizuku.
+- [x] Core local-network APK and split-APK sharing, QR/pair-code pairing, device discovery, app comparison, receive/save/share/install flows.
+- [x] Android PackageInstaller split-package installation and optional Shizuku silent installation in GitHub flavor.
+- [x] Transfer controls and status UI, including progress, speed/ETA, cancellation and retry paths.
+- [x] Settings for connection, storage, installation behavior, appearance, permissions, and About links.
+- [x] App inventory export and user-app backup actions.
+- [x] README, changelog, project memory, privacy policy, release checklist, and project website.
+- [x] GitHub Pages deployment workflow using the repository `docs` directory.
+- [x] Settings About links point to the current AppSync repository, website, and privacy policy.
+- [x] GitHub-flavor-only optional support section with PayPal and BTC copy action.
 
-## AppSync modernization round (2026-12)
-- [x] Rename display name to AppSync and application ID/namespace to `com.appsync.app`; keep `github` and `play` product flavors.
-- [x] Fix wrapper executable bit and align Gradle 8.13 with AGP 8.13 and Kotlin 2.3.
-- [x] Replace Compose snapshot transfer map with thread-safe `MutableStateFlow`; add O(1) latest-transfer lookup and retry.
-- [x] Add bounded transfer worker concurrency (2 simultaneous transfers), 256 KiB copy buffers, fixed-length APK uploads, progress speed and ETA.
-- [x] Harden local server: bind to selected local interface when local-only is enabled, 8-digit pairing code, per-IP auth lockout, bounded HTTP worker pool, upload size/disk checks, exact Content-Length validation, package/signature validation, and server socket cancellation.
-- [x] Use actual interface CIDR prefix for subnet checks; add mDNS advertise/discovery with subnet-sweep fallback.
-- [x] Cache and parallelize app scanning; density-aware, deduplicated icon loads.
-- [x] Improve QR rendering, keep display awake during QR dialog, add browser download page, received-file Show all/share/clear, storage cleanup, theme/system/dynamic color options, copy actions, actual interface label, live network callback, package-change rescan, and Apps filters/sort.
-- [x] Add pure Kotlin IPv4 CIDR and versionCode filename unit tests.
-- [ ] Still planned: resumable HTTP Range transfers, full ABI/minSdk preflight checks, received-file archive metadata icons, full localization/resource extraction, A–Z fast-scroll rail/pull-to-refresh, app-info sheet/export inventory, and expanded integration tests.
-- [ ] Build/test verification remains pending because this environment could not download Gradle 8.13.
+## Priority 1 — Reliability and verification
+- [ ] Establish a repeatable clean build for `assembleGithubDebug` and `assembleGithubRelease`.
+- [ ] Build the Play variant with API 36 configuration and validate required local AdMob/signing configuration.
+- [ ] Add/expand tests for HTTP framing, malformed requests, cancellation, retries, and large transfers.
+- [ ] Test transfers and installs between at least two physical Android devices across Wi-Fi and hotspot scenarios.
+- [ ] Verify GitHub-flavor PayPal launch and Bitcoin address copy behavior.
+
+## Priority 2 — Transfer recovery and compatibility
+- [ ] Implement and test HTTP Range-based resume for interrupted large transfers.
+- [ ] Add complete pre-transfer ABI compatibility checks.
+- [ ] Add minimum Android version compatibility checks before transfer.
+- [ ] Improve split-APK validation and explain missing or incompatible split components clearly.
+- [ ] Handle low-storage, interrupted connectivity, peer disconnects, and app process recreation consistently.
+
+## Priority 3 — Security
+- [ ] Design and implement authenticated encrypted device-to-device transport.
+- [ ] Define key exchange, peer identity verification, replay protection, and secure token lifecycle.
+- [ ] Add security tests and document the threat model.
+- [ ] Until encryption is implemented and verified, clearly state that local transfer traffic uses plain HTTP and advise trusted Wi-Fi/hotspot use only.
+
+## Priority 4 — User experience and growth
+- [ ] Complete string-resource extraction and localization.
+- [ ] Review Arabic and other right-to-left layouts.
+- [ ] Improve received-file metadata and icons.
+- [ ] Consider a streamlined multi-app migration flow.
+- [ ] Consider transfer history and clearer diagnostics.
+- [ ] Continue accessibility, UI consistency, and physical-device testing.
+
+## Release discipline
+- [ ] Increment versionCode/versionName for each release.
+- [ ] Run clean builds and relevant unit/integration tests.
+- [ ] Test installation and upgrade behavior on physical devices.
+- [ ] Review privacy policy, Play declarations, AdMob consent, and app-ads.txt before Play release.
+- [ ] Confirm release signing configuration is local and never committed.
+- [ ] Publish release notes and attach the correct GitHub APK or Play App Bundle.
