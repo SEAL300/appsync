@@ -45,6 +45,7 @@ Resume from the highest-priority unchecked item. Do not mark an item complete un
 - [ ] Review Arabic and other right-to-left layouts.
 - [ ] Improve received-file metadata and icons.
 - [ ] Update Android launcher branding to the official AppSync knot icon: create a 1024×1024 master, 432×432 adaptive foreground artwork (with safe-zone padding), density-specific legacy launcher PNGs (48, 72, 96, 144, and 192 px), adaptive icon XML/background, monochrome icon, and 512×512 Google Play listing icon; verify both GitHub and Play variants on device.
+- [ ] Add a Home-screen **Connect and Sync** mode immediately after **Connect & Compare**: while two devices are connected, automatically compare installed app package IDs and version codes, then send each app only from the device holding the newer compatible version to the device with the older version (never downgrade). Receive and queue updates on both devices, show per-app and overall progress/errors, and install received updates only when the existing **Install automatically** setting is enabled; otherwise retain the normal user-confirmed install flow. Handle unsupported/incompatible apps, insufficient storage, disconnects, and partial retries safely; verify with two physical devices and both auto-install settings.
 - [ ] Consider a streamlined multi-app migration flow.
 - [ ] Consider transfer history and clearer diagnostics.
 - [ ] Continue accessibility, UI consistency, and physical-device testing.
