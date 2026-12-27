@@ -74,7 +74,7 @@ private fun SettingsList(vm: SyncViewModel, actions: PermissionActions, modifier
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     accents.forEach { (key, label) ->
-                        FilterChip(selected = vm.accentColor == key, onClick = { vm.setAccentColor(key) }, label = { Text(label) })
+                        FilterChip(selected = vm.accentColor == key, onClick = { vm.changeAccentColor(key) }, label = { Text(label) })
                     }
                 }
             }
