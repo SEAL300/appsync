@@ -297,7 +297,7 @@ private fun AppRow(
                     Text(
                         app.packageName,
                         style = MaterialTheme.typography.labelSmall,
-                        color = LocalContentColor.current.copy(alpha = 0.6f),
+                        color = LocalContentColor.current.copy(alpha = 0.82f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
