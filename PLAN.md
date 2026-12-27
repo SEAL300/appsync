@@ -47,7 +47,7 @@ Resume from the highest-priority unchecked item. Do not mark an item complete un
 - [ ] Continue accessibility, UI consistency, and physical-device testing.
 
 ## Release automation
-- [x] Add a manual GitHub Actions workflow that clean-builds the GitHub Release APK, runs unit tests, creates a versioned GitHub Release, and uploads the APK plus SHA-256 checksums using the repository-scoped `GITHUB_TOKEN`.
+- [x] Add a manual GitHub Actions workflow that clean-builds the GitHub Release APK, runs unit tests, sets APK versionName/versionCode from release inputs, creates a versioned GitHub Release, and uploads the APK plus SHA-256 checksums using the repository-scoped `GITHUB_TOKEN`.
 - [ ] Execute a test release workflow run and verify the created release and uploaded assets.
 
 ## Release discipline
