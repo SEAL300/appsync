@@ -24,7 +24,8 @@ Last updated: 2026-12-27
   - `./gradlew assembleGithubRelease`
   - `./gradlew assemblePlayDebug`
   - `./gradlew bundlePlayRelease -PplayBuild=true`
-- The Play bundle command uses API 36 configuration. A Play release requires the local AdMob and signing configuration described in `keystore.properties.example` and the release checklist.
+- The Play bundle command uses API 36 configuration. GitHub Actions has successfully built the Play Debug APK against API 36 and run Play unit tests.
+- CI verifies that `bundlePlayRelease` fails with the explicit missing-configuration guard when local `keystore.properties` is absent. A signed Play Release App Bundle still needs verification with the maintainer's local keystore and real AdMob values.
 - GitHub Actions workflow `.github/workflows/android-build.yml` runs JDK 17, Android SDK setup, wrapper validation, GitHub debug/release builds, Play API 36 debug build, and flavor unit tests.
 
 ## Automated GitHub release publishing
@@ -36,7 +37,7 @@ Last updated: 2026-12-27
 - Before publishing it validates tag syntax, rejects existing tags/releases, clean-builds `assembleGithubRelease`, and runs `testGithubDebugUnitTest`.
 - Publishes one APK named `AppSync-<tag>-github.apk` and a `SHA256SUMS.txt` file as release assets.
 - Uses the repository-provided `GITHUB_TOKEN` with workflow permission `contents: write`; no personal access token or committed secret is required.
-- Release automation is implemented but must be manually run once to verify end-to-end publication.
+- Release automation was verified end-to-end: GitHub Actions run #2 completed successfully and published the versioned release with APK and SHA-256 assets.
 - The GitHub release APK follows the existing GitHub flavor signing configuration. Review signing and installation/upgrade behavior before broad distribution.
 
 ## Product capabilities documented in the repository
@@ -66,7 +67,7 @@ The Settings screen on `main` includes:
 - Adaptive banner unit: `ca-app-pub-3014127140592916/1318291689`.
 - Debug builds use Google's test ad IDs.
 - Play release configuration can be overridden through local `keystore.properties`.
-- Never commit signing keys, passwords, tokens, or private local configuration. Keep `keystore.properties` and `local.properties` out of Git.
+- Never commit signing keys, passwords, tokens, or private local configuration. `.gitignore` now excludes `keystore.properties`, `local.properties`, `*.jks`, and `*.keystore`.
 - Confirm the AdMob app registration matches `com.appsync.app` before Play distribution.
 
 ## Network and security notes
@@ -86,12 +87,13 @@ The Settings screen on `main` includes:
 
 ## Verification status
 - GitHub Actions run #3 passed the clean GitHub build and debug unit-test task.
-- The later CI workflow includes the Play API 36 Debug build and Play unit tests; check the latest Actions run before relying on that status.
-- Release-publishing workflow is committed on `main`, but no release has yet been published through it.
+- GitHub Actions run #26 passed the Play API 36 Debug build and Play unit tests. The CI workflow now also verifies that a Play Release is blocked without local signing/AdMob configuration.
+- GitHub Actions run #2 successfully published the GitHub release and its APK/checksum assets.
+- A signed Play Release App Bundle has not yet been built because the maintainer's local signing keystore and credentials are not available in CI.
 - Still verify transfers/installations on at least two physical Android devices, and verify PayPal launch and Bitcoin copy behavior in a GitHub-flavor build.
 
 ## Next priorities
-1. Build the Play variant with API 36 configuration and validate required local AdMob/signing configuration.
+1. Build and verify a signed Play Release App Bundle using the maintainer's local AdMob and signing configuration.
 2. Expand protocol tests for HTTP framing, malformed requests, cancellation, retries, and large transfers.
 3. Test transfers and installs between at least two physical Android devices across Wi-Fi and hotspot scenarios.
 4. Complete and test interrupted-transfer recovery using HTTP Range/resume.
