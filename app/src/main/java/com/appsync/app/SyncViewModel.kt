@@ -548,7 +548,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
         if (serverRunning) stopServer() else startServer()
     }
 
-    private fun startServer() {
+    private fun startServer(showQr: Boolean = true) {
         refreshLocalNet()
         if (localNetworkOnly && (localNet == null || !localNet!!.isLocalLink)) {
             toast("No local Wi-Fi or hotspot address is available")
@@ -560,7 +560,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
                 serverRunning = true
                 startNsdAdvertisement()
                 statusText = "Sharing this device"
-                _events.tryEmit(UiEvent.ShowQr)
+                if (showQr) _events.tryEmit(UiEvent.ShowQr)
             }
             .onFailure {
                 serverRunning = false
@@ -608,6 +608,9 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
         }
         peerInput = pairing.baseUrl
         pairing.code?.let { peerCodeInput = it }
+        // The scanned peer is already sharing (its QR came from its active server).
+        // Start sharing locally before connecting so both phones are ready for sync.
+        if (!serverRunning) startServer(showQr = false)
         connect()
     }
 
