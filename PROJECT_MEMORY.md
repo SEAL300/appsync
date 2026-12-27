@@ -25,7 +25,18 @@ Last updated: 2026-12-27
   - `./gradlew assemblePlayDebug`
   - `./gradlew bundlePlayRelease -PplayBuild=true`
 - The Play bundle command uses API 36 configuration. A Play release requires the local AdMob and signing configuration described in `keystore.properties.example` and the release checklist.
-- GitHub Actions workflow `.github/workflows/android-build.yml` runs on pushes, pull requests, and manual dispatch. It uses JDK 17, Android SDK, Gradle wrapper validation, a clean GitHub debug/release build, and GitHub debug unit tests; it uploads both APKs as a workflow artifact.
+- GitHub Actions workflow `.github/workflows/android-build.yml` runs JDK 17, Android SDK setup, wrapper validation, GitHub debug/release builds, Play API 36 debug build, and flavor unit tests.
+
+## Automated GitHub release publishing
+- Workflow: `.github/workflows/publish-release.yml`.
+- Trigger: manual `workflow_dispatch` from the `main` branch only.
+- Inputs: new semantic version tag (for example `v2.0.1`), release title, pre-release toggle, and optional custom release notes.
+- If custom notes are blank, the workflow extracts the `## Unreleased` section from `CHANGELOG.md`.
+- Before publishing it validates tag syntax, rejects existing tags/releases, clean-builds `assembleGithubRelease`, and runs `testGithubDebugUnitTest`.
+- Publishes one APK named `AppSync-<tag>-github.apk` and a `SHA256SUMS.txt` file as release assets.
+- Uses the repository-provided `GITHUB_TOKEN` with workflow permission `contents: write`; no personal access token or committed secret is required.
+- Release automation is implemented but must be manually run once to verify end-to-end publication.
+- The GitHub release APK follows the existing GitHub flavor signing configuration. Review signing and installation/upgrade behavior before broad distribution.
 
 ## Product capabilities documented in the repository
 - Local Wi-Fi/hotspot discovery and device pairing using QR codes or pairing codes.
@@ -73,10 +84,9 @@ The Settings screen on `main` includes:
 - Keep the app's About links and repository website URLs synchronized when URLs change.
 
 ## Verification status
-- GitHub Actions run #3 for commit `759870708b1b18710446893756b21a91ce17da2b` completed successfully.
-- Verified steps include JDK 17 and Android SDK setup, Gradle wrapper validation, `clean`, `assembleGithubDebug`, `assembleGithubRelease`, and `testGithubDebugUnitTest`.
-- The `appsync-github-apks` artifact uploaded successfully (18.9 MB; artifact retention expires 2027-01-10).
-- This verifies the GitHub-flavor CI build and unit-test task, not Play-variant configuration or physical-device transfer/install behavior.
+- GitHub Actions run #3 passed the clean GitHub build and debug unit-test task.
+- The later CI workflow includes the Play API 36 Debug build and Play unit tests; check the latest Actions run before relying on that status.
+- Release-publishing workflow is committed on `main`, but no release has yet been published through it.
 - Still verify transfers/installations on at least two physical Android devices, and verify PayPal launch and Bitcoin copy behavior in a GitHub-flavor build.
 
 ## Next priorities
@@ -93,5 +103,5 @@ The Settings screen on `main` includes:
 - Inspect the current `main` branch before editing; do not rely on stale local copies.
 - Preserve Git history. Do not force-push or delete/reinitialize `.git`.
 - Fetch the current file SHA before updating an existing GitHub file.
-- Never commit credentials, signing material, access tokens, or private user data.
+- Never commit credentials, signing material, tokens, or private user data.
 - Update this file, `CHANGELOG.md`, and `PLAN.md` when project status or architecture materially changes.
