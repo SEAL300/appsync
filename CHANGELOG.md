@@ -1,17 +1,24 @@
 # Changelog
 
-## Unreleased — CI build verification (2026-12-27)
+## Unreleased
+
+### Automated GitHub releases
+- Added a manual GitHub Actions release workflow that clean-builds the GitHub Release APK and runs debug unit tests before publishing.
+- The workflow creates a versioned GitHub Release, attaches the APK and SHA-256 checksum file, and uses the repository-scoped `GITHUB_TOKEN` with `contents: write` permission.
+- Release notes default to this Unreleased changelog section; optional custom notes and pre-release publishing are supported.
+- Added tag-format validation and checks that prevent reusing an existing release tag.
+
+### CI build verification
 - Fixed GitHub Actions Gradle wrapper invocation by running the wrapper through Bash.
 - Verified a clean GitHub-flavor CI build: `assembleGithubDebug`, `assembleGithubRelease`, and `testGithubDebugUnitTest` all passed.
 - Uploaded the GitHub debug and release APK artifact successfully.
-- Marked the repeatable GitHub clean-build roadmap item complete; Play-variant validation remains pending.
+- Added Android API 36 Play Debug build and Play unit-test tasks to CI; Play release signing remains a separate local configuration requirement.
 
-## Unreleased — Repository and Settings updates (2026-12-27)
+### Repository and Settings updates
 - Corrected project documentation to use the canonical repository `SEAL300/appsync`.
 - Updated project memory with current repository, website, privacy, build, distribution, security, and verification details.
 - Refreshed the roadmap to prioritize reliable builds, transfer recovery, compatibility checks, transport encryption, and physical-device testing.
 - Documented the GitHub-flavor-only optional PayPal and Bitcoin support section in Settings.
-- Recorded the current verification limitation: physical-device testing and Play-variant validation are still outstanding.
 
 ## 2.0.0 — AppSync modernization
 - Renamed app to AppSync and package ID to `com.appsync.app`.
