@@ -11,6 +11,13 @@ Last updated: 2026-12-27
 - Privacy policy: https://seal300.github.io/appsync/privacy-policy.html
 - Android package migration from the former SyncDrop identity to `com.appsync.app` is a new Android identity; it does not update an installation using the old package ID.
 
+## Brand identity
+- Official visual direction: dark navy/black backgrounds with a cyan-to-blue-to-violet gradient loop/knot symbol and a clean white APPSYNC wordmark.
+- Scalable brand artwork is stored in `docs/assets/appsync-logo.svg` and `docs/assets/appsync-app-icon.svg`.
+- The square icon artwork is 1024×1024 SVG viewBox artwork; the Play listing export should be 512×512 px.
+- The website and README use these public assets.
+- Android launcher resource integration is still pending: create adaptive foreground artwork with safe-zone padding, legacy density-specific PNGs, monochrome artwork, and adaptive icon XML; verify both product flavors before marking the roadmap item complete.
+
 ## Build configuration
 - Product flavors:
   - `github`: Shizuku integration enabled; ads disabled.
@@ -32,7 +39,7 @@ Last updated: 2026-12-27
 - Workflow: `.github/workflows/publish-release.yml`.
 - Trigger: manual `workflow_dispatch` from the `main` branch only.
 - Inputs: new semantic version tag (for example `v2.0.1`), integer versionCode greater than the current baseline, release title, pre-release toggle, and optional custom release notes.
-- Sets the APK versionName from the tag (removing the leading `v`) and versionCode from the supplied input.
+- Sets the APK `versionName` from the tag (removing the leading `v`) and versionCode from the supplied input.
 - If custom notes are blank, the workflow extracts the `## Unreleased` section from `CHANGELOG.md`.
 - Before publishing it validates tag syntax, rejects existing tags/releases, clean-builds `assembleGithubRelease`, and runs `testGithubDebugUnitTest`.
 - Publishes one APK named `AppSync-<tag>-github.apk` and a `SHA256SUMS.txt` file as release assets.
@@ -67,7 +74,7 @@ The Settings screen on `main` includes:
 - Adaptive banner unit: `ca-app-pub-3014127140592916/1318291689`.
 - Debug builds use Google's test ad IDs.
 - Play release configuration can be overridden through local `keystore.properties`.
-- Never commit signing keys, passwords, tokens, or private local configuration. `.gitignore` now excludes `keystore.properties`, `local.properties`, `*.jks`, and `*.keystore`.
+- Never commit signing keys, passwords, tokens, or private local configuration. `keystore.properties` and `local.properties` are excluded from Git.
 - Confirm the AdMob app registration matches `com.appsync.app` before Play distribution.
 
 ## Network and security notes
@@ -100,7 +107,8 @@ The Settings screen on `main` includes:
 5. Add stronger transport security, preferably authenticated encrypted device-to-device transfers.
 6. Improve ABI and minimum Android version compatibility checks before transfer.
 7. Review localization and right-to-left layouts.
-8. Improve multi-app migration workflow and transfer history after core reliability/security work.
+8. Integrate and verify the new AppSync launcher icon across adaptive, legacy-density, monochrome, and Play listing resources.
+9. Improve multi-app migration workflow and transfer history after core reliability/security work.
 
 ## Working rules for future changes
 - Inspect the current `main` branch before editing; do not rely on stale local copies.
