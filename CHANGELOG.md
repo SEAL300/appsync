@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Updated Android launcher icons to the new AppSync branding across adaptive and legacy launcher resources.
+## Unreleased
 
 ### AppSync visual identity
 - Added a scalable SVG AppSync wordmark and matching square app-icon artwork under `docs/assets/`.
