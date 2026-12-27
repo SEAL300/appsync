@@ -65,24 +65,28 @@ AppSync makes sharing Android apps between your own devices straightforward. Con
       Track progress, speed and estimated time. Pause, resume, retry or cancel supported transfers.
     </td>
     <td width="50%" valign="top">
-      <h3>⇄ Update-only device sync</h3>
-      Compare both phones and exchange only newer compatible app versions in the correct direction, without downgrades.
+      <h3>▣ Local file management</h3>
+      Browse received packages and manage files stored on your device.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
+      <h3>⇄ Update-only device sync</h3>
+      Compare both phones and exchange only newer compatible app versions in the correct direction, without downgrades.
+    </td>
+    <td width="50%" valign="top">
       <h3>◉ App list controls</h3>
       Search, sort, browse alphabetically, and hide apps with a persistent blacklist that can be restored.
     </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <h3>▣ Transfer completion</h3>
       Optionally close AppSync after queued transfers and follow-up work complete.
     </td>
-  </tr>
-    </td>
     <td width="50%" valign="top">
-      <h3>▣ Local file management</h3>
-      Browse received packages and manage files stored on your device.
+      <h3>◈ Appearance</h3>
+      Choose Dark, OLED, Light, or System themes with optional Material You colors.
     </td>
   </tr>
 </table>
