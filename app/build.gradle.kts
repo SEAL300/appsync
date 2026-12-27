@@ -15,7 +15,7 @@ plugins {
 val playBuild = (project.findProperty("playBuild") as String?) == "true"
 
 // Optional release key: create keystore.properties next to settings.gradle.kts (see keystore.properties.example).
-// Without it, release builds are signed with the debug key so the APK still installs.
+// Without it, non-Play release builds are signed with the debug key so the APK still installs.
 val keystoreProps = Properties().apply {
     val file = rootProject.file("keystore.properties")
     if (file.exists()) file.inputStream().use { load(it) }
@@ -132,14 +132,30 @@ dependencies {
     "playImplementation"("com.google.android.ump:user-messaging-platform:3.1.0")
 }
 
-// Safety net for the file you upload to Google Play.
+// Safety net for the file you upload to Google Play. A Play release must never
+// silently fall back to debug signing or use placeholder/test AdMob configuration.
 gradle.taskGraph.whenReady {
     if (allTasks.any { it.name == "bundlePlayRelease" }) {
         if (!playBuild) {
             throw GradleException("Play bundle must be built with -PplayBuild=true (target API 36). Run: ./gradlew bundlePlayRelease -PplayBuild=true")
         }
-        if (admobAppId == testAppId || admobBannerId == testBannerId) {
-            throw GradleException("Add admobAppId and admobBannerId (your real AdMob ids) to keystore.properties before building the Play bundle.")
+
+        val requiredKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword", "admobAppId", "admobBannerId")
+        val missingKeys = requiredKeys.filter { keystoreProps.getProperty(it).isNullOrBlank() }
+        if (missingKeys.isNotEmpty()) {
+            throw GradleException("Play release configuration is incomplete in local keystore.properties. Missing: ${missingKeys.joinToString()}. See keystore.properties.example.")
+        }
+
+        val signingFile = rootProject.file(keystoreProps.getProperty("storeFile"))
+        if (!signingFile.isFile) {
+            throw GradleException("Play signing keystore was not found at the configured storeFile path. Check local keystore.properties.")
+        }
+
+        val configuredAppId = keystoreProps.getProperty("admobAppId")
+        val configuredBannerId = keystoreProps.getProperty("admobBannerId")
+        if (configuredAppId == testAppId || configuredBannerId == testBannerId ||
+            !configuredAppId.startsWith("ca-app-pub-") || !configuredBannerId.startsWith("ca-app-pub-")) {
+            throw GradleException("Configure real AdMob App ID and banner unit ID in local keystore.properties before building the Play bundle.")
         }
     }
 }
