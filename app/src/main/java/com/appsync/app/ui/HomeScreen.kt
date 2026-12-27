@@ -116,7 +116,7 @@ private fun HomeHeader(vm: SyncViewModel) {
         Image(painterResource(R.drawable.ic_appsync_mark), contentDescription = null, modifier = Modifier.size(40.dp))
         Spacer(Modifier.width(12.dp))
         Column {
-            Text("AppSync", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text("AppSync", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
             val networkLabel = when {
                 net == null -> null
                 net.interfaceName.startsWith("wlan") -> "Wi-Fi"
