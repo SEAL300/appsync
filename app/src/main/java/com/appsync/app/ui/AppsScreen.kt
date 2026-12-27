@@ -13,7 +13,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.animateItemPlacement
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -227,7 +226,7 @@ private fun AppList(
                             }
                         }
                         items(group, key = { it.packageName }) { app ->
-                            Box(Modifier.animateItemPlacement()) {
+                            Box(Modifier.animateItem()) {
                             AppRow(
                                 app = app,
                                 selected = app.packageName in selected,
