@@ -1,11 +1,16 @@
-# Ignore Gradle project-specific cache directory
-.gradle
+# Gradle and Android build output
+.gradle/
+.kotlin/
+**/build/
 
-# Ignore ACS editor directory
-.acside
+# Local Android SDK configuration
+/local.properties
 
-# Ignore Kotlin directory
-.kotlin
+# Private Play signing and service configuration
+/keystore.properties
+*.jks
+*.keystore
 
-# Ignore Gradle build output directory
-build
+# IDE and local tooling
+.idea/
+.acside/
