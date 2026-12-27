@@ -687,9 +687,9 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 statusText = "Comparing both devices for updates…"
                 val result = withContext(Dispatchers.IO) { PeerClient.fetchApps(base, connectedCode) }
-                result.onFailure {
+                result.exceptionOrNull()?.let {
                     toast("Sync comparison failed: ${friendly(it)}")
-                    return@onFailure
+                    return@launch
                 }
                 val (name, latestRemote) = result.getOrThrow()
                 remoteApps = latestRemote
