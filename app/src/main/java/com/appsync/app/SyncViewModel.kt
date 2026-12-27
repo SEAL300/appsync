@@ -526,6 +526,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun toggleSelected(pkg: String) {
+        if (pkg in blacklistedAppPackages) return
         selected = if (pkg in selected) selected - pkg else selected + pkg
     }
 
@@ -534,10 +535,10 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun selectAll(category: AppCategory) {
-        selected = selected + filterApps(apps, category, query).map { it.packageName }
+        selected = selected + filterApps(apps, category, query).map { it.packageName }.filterNot { it in blacklistedAppPackages }
     }
 
-    private fun selectedItems(): List<AppItem> = apps.filter { it.packageName in selected }
+    private fun selectedItems(): List<AppItem> = apps.filter { it.packageName in selected && it.packageName !in blacklistedAppPackages }
 
     // ---------------------------------------------------------------- server / connection
     fun refreshLocalNet() {
