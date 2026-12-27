@@ -99,7 +99,7 @@ object ShizukuHelper {
             .processNameSuffix("installer")
             .tag("appsync-installer")
             .daemon(false)
-            .version(1)
+            .version(2)
         Shizuku.bindUserService(args, connection)
         return withTimeoutOrNull(8_000L) { deferred.await() }
     }
