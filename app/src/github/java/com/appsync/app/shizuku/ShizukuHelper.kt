@@ -105,11 +105,11 @@ object ShizukuHelper {
     }
 
     /** Installs the .apk or split .zip silently. Returns null on success, otherwise an error message. */
-    suspend fun install(context: Context, file: File): String? = withContext(Dispatchers.IO) {
+    suspend fun install(context: Context, file: File, showAsPlayStore: Boolean = false): String? = withContext(Dispatchers.IO) {
         val svc = getService(context) ?: return@withContext "Couldn't start the Shizuku installer service"
         val pfd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
         try {
-            svc.install(pfd, file.name).ifEmpty { null }
+            svc.install(pfd, file.name, showAsPlayStore).ifEmpty { null }
         } catch (e: Exception) {
             e.message ?: "Shizuku install failed"
         } finally {
