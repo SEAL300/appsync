@@ -6,6 +6,7 @@
 - Added a manual GitHub Actions release workflow that clean-builds the GitHub Release APK and runs debug unit tests before publishing.
 - The workflow creates a versioned GitHub Release, attaches the APK and SHA-256 checksum file, and uses the repository-scoped `GITHUB_TOKEN` with `contents: write` permission.
 - Release notes default to this Unreleased changelog section; optional custom notes and pre-release publishing are supported.
+- Release tags set the APK versionName, and a required versionCode input sets the APK versionCode.
 - Added tag-format validation and checks that prevent reusing an existing release tag.
 
 ### CI build verification
