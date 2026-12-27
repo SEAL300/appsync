@@ -105,14 +105,9 @@ AppSync makes sharing Android apps between your own devices straightforward. Con
 
 **Tip:** Release assets may also include a SHA-256 checksum so you can verify the downloaded APK.
 
-## Build variants
+## Distribution
 
-| Variant | Distribution | Ads | Shizuku |
-|:--|:--|:--:|:--:|
-| **GitHub** | Direct APK from GitHub | No | Yes |
-| **Play** | Google Play | Yes | No |
-
-The GitHub variant includes optional Shizuku functionality and is ad-free. The Play variant is maintained separately for Google Play distribution.
+This branch is the **Google Play-only** AppSync edition. It includes AdMob and Google UMP consent handling and excludes Shizuku integration. The ad-free GitHub edition with optional Shizuku support is maintained independently on the `beta` branch.
 
 ## How it works
 
@@ -146,21 +141,14 @@ Both devices should be connected to the same trusted Wi-Fi network or hotspot. A
 - JDK 17
 - Android SDK
 
-### Build the GitHub APK
+### Build the Google Play edition (`store` branch)
 
 ```bash
-./gradlew assembleGithubDebug
-./gradlew assembleGithubRelease
+./gradlew assembleDebug
+./gradlew bundleRelease
 ```
 
-### Build the Google Play variant
-
-```bash
-./gradlew assemblePlayDebug
-./gradlew bundlePlayRelease -PplayBuild=true
-```
-
-The Play release bundle requires the appropriate signing and AdMob configuration. Keep signing keys, passwords and private configuration files out of version control.
+The release bundle requires local signing and AdMob configuration. Keep signing keys, passwords and private configuration files out of version control.
 
 ## Project status
 
