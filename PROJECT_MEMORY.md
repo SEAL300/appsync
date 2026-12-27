@@ -1,46 +1,94 @@
 # AppSync project memory
 
-## Identity and build variants
-- Display name: **AppSync**.
+Last updated: 2026-12-27
+
+## Project identity
+- App name: **AppSync**.
 - Android namespace and application ID: `com.appsync.app`.
-- GitHub repository remains `https://github.com/SEAL300/SyncDrop` (the repo name was not changed).
-- Gradle flavors: `github` (full feature set including Shizuku, no ads) and `play` (Play Store distribution, AdMob + UMP consent, no Shizuku).
-- Build commands: `./gradlew assembleGithubDebug`, `./gradlew assembleGithubRelease`, `./gradlew assemblePlayDebug`, `./gradlew bundlePlayRelease -PplayBuild=true`.
-- `playBuild=true` raises compile/target SDK to 36. Current baseline: minSdk 24, versionCode 4, versionName 2.0.0.
-- Package migration from `com.syncdrop.app` to `com.appsync.app` is a new Android identity; it cannot update the old installed package.
+- Canonical public repository: https://github.com/SEAL300/appsync
+- Default branch: `main`.
+- Project website: https://seal300.github.io/appsync/
+- Privacy policy: https://seal300.github.io/appsync/privacy-policy.html
+- Android package migration from the former SyncDrop identity to `com.appsync.app` is a new Android identity; it does not update an installation using the old package ID.
 
-## AdMob configuration
-- App ID: `ca-app-pub-3014127140592916~6166972880`.
+## Build configuration
+- Product flavors:
+  - `github`: Shizuku integration enabled; ads disabled.
+  - `play`: Shizuku disabled; AdMob and UMP consent enabled.
+- Current declared version: `versionCode 4`, `versionName 2.0.0`.
+- Minimum SDK: 24 (Android 7.0).
+- Java/JVM target: 17.
+- Gradle wrapper: 8.13; Android Gradle Plugin: 8.13.0; Kotlin: 2.3.0.
+- Standard build commands:
+  - `./gradlew assembleGithubDebug`
+  - `./gradlew assembleGithubRelease`
+  - `./gradlew assemblePlayDebug`
+  - `./gradlew bundlePlayRelease -PplayBuild=true`
+- The Play bundle command uses API 36 configuration. A Play release requires the local AdMob and signing configuration described in `keystore.properties.example` and the release checklist.
+
+## Product capabilities documented in the repository
+- Local Wi-Fi/hotspot discovery and device pairing using QR codes or pairing codes.
+- Installed-app comparison between connected Android devices.
+- APK and split-APK send, receive, save, share, and installation flows.
+- Android PackageInstaller session support for split APK installation.
+- Optional Shizuku-assisted silent installation in the GitHub flavor.
+- Transfer pause, resume controls where supported by the current transfer flow, cancel, retry, progress, speed, and ETA.
+- Received-file management, storage/cache cleanup, app inventory export, and app backup actions.
+- System theme and optional Material You colors.
+
+## Current Settings and distribution links
+The Settings screen on `main` includes:
+- Project GitHub link: https://github.com/SEAL300/appsync
+- Website link: https://seal300.github.io/appsync/
+- Privacy policy link: https://seal300.github.io/appsync/privacy-policy.html
+- GitHub-flavor-only Support AppSync section:
+  - PayPal: https://www.paypal.com/ncp/payment/9X58FB7C9ZPTW
+  - Bitcoin address (Bitcoin network / BTC only): `bc1qydw7v2k44rdhx9729ledhjtku2ygv0pdsukaq33ha8jvd052fplqm5zmq3`
+  - The BTC address is displayed with a copy action and a network/irreversibility warning.
+- Support links are gated by `BuildConfig.SHIZUKU_ENABLED`; they appear in the GitHub flavor and not the Play flavor.
+- These are optional support methods, not required payments or app functionality.
+
+## Ads and local configuration
+- AdMob App ID: `ca-app-pub-3014127140592916~6166972880`.
 - Adaptive banner unit: `ca-app-pub-3014127140592916/1318291689`.
-- Play release uses these defaults; `keystore.properties` can override. Debug builds intentionally use Google's test IDs. Confirm the AdMob app registration matches `com.appsync.app`.
-- Play build has UMP consent and anchored adaptive banner integration, placed on Home and Settings. GitHub flavor compiles a no-op ads implementation and excludes the ads SDK.
+- Debug builds use Google's test ad IDs.
+- Play release configuration can be overridden through local `keystore.properties`.
+- Never commit signing keys, passwords, tokens, or private local configuration. Keep `keystore.properties` and `local.properties` out of Git.
+- Confirm the AdMob app registration matches `com.appsync.app` before Play distribution.
 
-## Core product features already present
-- Local-network APK/split-APK sharing over hotspot/Wi-Fi.
-- Pair-code QR, device discovery, peer app comparison, send/receive/save/share/install.
-- Native split APK installation through one `PackageInstaller.Session`; GitHub flavor additionally supports Shizuku silent install.
-- Pause/resume/cancel, foreground `dataSync` service, notification controls, wake lock and Wi-Fi lock.
-- Signing-certificate hashes are compared during app comparison.
-- Separate `github` and `play` flavors with different ads/Shizuku policies.
+## Network and security notes
+- Local transfer traffic currently uses plain HTTP and is **not encrypted**. Do not claim that transfers are encrypted.
+- Recommend use only on a trusted Wi-Fi network or personal hotspot; avoid public/untrusted networks for sensitive transfers.
+- QR pairing carries the pairing token in the URL fragment; requests use the `X-AppSync-Token` header. Legacy `X-SyncDrop-Token` compatibility is documented in the implementation notes.
+- Existing upload limits, available-storage checks, pairing protections, and package metadata checks do not replace transport encryption or Android package verification.
+- Treat protocol parsing, malformed requests, and large-file transfer behavior as areas requiring continued testing.
 
-## Modernization changes completed in current working copy
-1. Identity/build hygiene: AppSync label, `com.appsync.app`, Gradle 8.13 with AGP 8.13 and Kotlin 2.3, executable `gradlew`, proguard package rules updated, unused version catalog entries removed, version bumped to 4 / 2.0.0.
-2. Reliability/security: `MutableStateFlow` transfer state, latest-transfer index, 2-worker transfer concurrency, retry, server-side cancellation, fixed-length APK uploads, 256 KiB buffers, strict upload byte count, max upload size, free-space check, package/signature archive validation, 8-digit pair code, per-IP auth lockout, bounded server executor, local-interface binding for local-only mode, real CIDR subnet matching.
-3. Discovery/performance: mDNS `_syncdrop._tcp.` advertisement/discovery with fallback sweep, app scan cache and parallel metadata scan, user apps first, density-aware deduplicated icon loads.
-4. UX: speed/ETA, async QR with white quiet-zone card and keep-screen-on, browser download page, Show all received files, share/clear received files, storage usage/cache cleanup, system theme + optional Material You, actual network interface label, copy IP/code, collapse connect form after connection, live network callback, package-change rescan, app sort and quick filters, sent-awaiting-install status.
-5. Added IPv4 CIDR and versionCode filename unit tests.
+## Completed repository and documentation work
+- Canonical repository is `SEAL300/appsync` on `main`; do not refer to `SEAL300/SyncDrop` as the current repository.
+- README, changelog, roadmap, release checklist, privacy policy, and this project memory are maintained in the repository.
+- GitHub Pages website is deployed from the `docs` directory using GitHub Actions.
+- Settings screen links now point to the AppSync repository and AppSync Pages site.
+- GitHub flavor Settings includes PayPal and Bitcoin support options.
+- Keep the app's About links and repository website URLs synchronized when URLs change.
 
-## Important implementation notes
-- Local server uses plain HTTP on the local network; do not describe transfers as encrypted. QR pairing stores the code in the URL fragment (not the query string); requests send it in `X-AppSync-Token` (legacy `X-SyncDrop-Token` is accepted for compatibility).
-- Local-network-only mode binds the server socket to the selected local IPv4 address and checks the real interface prefix.
-- Uploads are limited to 2 GiB and checked against available disk space. Incoming APK metadata is validated against advertised package name and signer hash when provided.
-- Browser downloads use authenticated fetch + Blob; this is convenient for small/medium apps but can consume browser memory for very large APKs.
-- Transfer concurrency is deliberately capped at 2 to avoid saturating low-memory phones or Wi-Fi.
-- The current `SyncServer` remains a small custom HTTP server; test protocol framing and malformed requests carefully before public release.
+## Verification status
+- Source files and documentation are present on the GitHub `main` branch.
+- Do **not** assume the latest source has passed a full build. The user previously encountered an AndroidIDE AAPT2 daemon startup failure during resource processing; this appears to be an environment/toolchain issue, but the build has not been independently verified as successful.
+- After source changes, build and test both relevant variants where possible, and test transfers/installations on at least two physical Android devices.
+- Verify PayPal link launch and Bitcoin copy behavior in a GitHub-flavor build.
 
-## Outstanding roadmap
-- HTTP Range/resume for interrupted large transfers.
-- More complete ABI/minSdk pre-transfer compatibility checks.
-- Full string-resource localization/RTL review.
-- HTTP Range/resume support and expanded protocol/end-to-end tests.
-- Run Android Gradle builds/tests on a network-enabled Android build environment and test two physical devices.
+## Next priorities
+1. Establish repeatable successful builds and automated tests in a compatible Android SDK/JDK environment.
+2. Complete and test interrupted-transfer recovery using HTTP Range/resume.
+3. Add stronger transport security, preferably authenticated encrypted device-to-device transfers.
+4. Improve ABI and minimum Android version compatibility checks before transfer.
+5. Expand protocol, malformed-request, and end-to-end tests.
+6. Review localization and right-to-left layouts.
+7. Improve multi-app migration workflow and transfer history after core reliability/security work.
+
+## Working rules for future changes
+- Inspect the current `main` branch before editing; do not rely on stale local copies.
+- Preserve Git history. Do not force-push or delete/reinitialize `.git`.
+- Fetch the current file SHA before updating an existing GitHub file.
+- Never commit credentials, signing material, access tokens, or private user data.
+- Update this file, `CHANGELOG.md`, and `PLAN.md` when project status or architecture materially changes.
