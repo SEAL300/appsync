@@ -132,16 +132,43 @@ private fun UpdatesHeader(vm: SyncViewModel, cmp: Comparison?) {
         }
         if (cmp != null) {
             Box {
-                IconButton(onClick = { menuOpen = true }) { Icon(Icons.Rounded.FilterList, "Filters") }
-                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                IconButton(onClick = { menuOpen = true }) {
+                    Text("👁️", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(2.dp))
+                }
+                DropdownMenu(
+                    expanded = menuOpen,
+                    onDismissRequest = { menuOpen = false },
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 3.dp
+                ) {
                     DropdownMenuItem(
-                        text = { Text("Hide apps with a different signature") },
-                        leadingIcon = { Checkbox(checked = vm.hideDifferentSignature, onCheckedChange = null) },
+                        text = { Text("Hide apps with a different signature", color = MaterialTheme.colorScheme.onSurface) },
+                        leadingIcon = {
+                            Checkbox(
+                                checked = vm.hideDifferentSignature,
+                                onCheckedChange = null,
+                                colors = CheckboxDefaults.colors(
+                                    checkedColor = MaterialTheme.colorScheme.primary,
+                                    uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    checkmarkColor = MaterialTheme.colorScheme.onPrimary
+                                )
+                            )
+                        },
                         onClick = { vm.changeHideDifferentSignature(!vm.hideDifferentSignature) }
                     )
                     DropdownMenuItem(
-                        text = { Text("Hide system apps") },
-                        leadingIcon = { Checkbox(checked = vm.hideSystemInUpdates, onCheckedChange = null) },
+                        text = { Text("Hide system apps", color = MaterialTheme.colorScheme.onSurface) },
+                        leadingIcon = {
+                            Checkbox(
+                                checked = vm.hideSystemInUpdates,
+                                onCheckedChange = null,
+                                colors = CheckboxDefaults.colors(
+                                    checkedColor = MaterialTheme.colorScheme.primary,
+                                    uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    checkmarkColor = MaterialTheme.colorScheme.onPrimary
+                                )
+                            )
+                        },
                         onClick = { vm.changeHideSystemInUpdates(!vm.hideSystemInUpdates) }
                     )
                     if (vm.hiddenUpdatePackages.isNotEmpty()) {
