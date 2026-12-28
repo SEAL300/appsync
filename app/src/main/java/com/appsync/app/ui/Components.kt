@@ -172,11 +172,25 @@ fun TransferRow(
     canRetry: (String) -> Boolean
 ) {
     val colors = MaterialTheme.colorScheme
+    val themeMode = LocalAppThemeMode.current
+    val cyberpunk = themeMode == AppThemeMode.CYBERPUNK
+    val glass = themeMode == AppThemeMode.LIQUID_GLASS
     Surface(
-        shape = RoundedCornerShape(18.dp),
-        color = colors.surfaceVariant,
+        shape = if (cyberpunk) CutCornerShape(12.dp) else RoundedCornerShape(if (glass) 22.dp else 18.dp),
+        color = when {
+            cyberpunk -> Color(0xE20A252B)
+            glass -> Color(0xA63F6075)
+            else -> colors.surfaceVariant
+        },
         contentColor = colors.onSurface,
-        border = BorderStroke(1.dp, colors.outlineVariant),
+        border = BorderStroke(
+            if (cyberpunk) 1.5.dp else 1.dp,
+            when {
+                cyberpunk -> Color(0xBB39E7F0)
+                glass -> Color(0xBFFFFFFF)
+                else -> colors.outlineVariant
+            }
+        ),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
