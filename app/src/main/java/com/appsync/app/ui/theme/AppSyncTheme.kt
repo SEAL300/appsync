@@ -25,9 +25,11 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.core.view.WindowCompat
 import com.appsync.app.model.AppThemeMode
+import com.appsync.app.model.AppUiStyle
 import androidx.compose.ui.unit.dp
 
 val LocalAppThemeMode = staticCompositionLocalOf { AppThemeMode.SYSTEM }
+val LocalAppUiStyle = staticCompositionLocalOf { AppUiStyle.MATERIAL }
 
 private val AppSyncDarkColors = darkColorScheme(
     primary = Color(0xFF55C9F2),
@@ -151,7 +153,7 @@ private val LiquidGlassColors = darkColorScheme(
 )
 
 @Composable
-fun AppSyncTheme(themeMode: AppThemeMode, accentColor: String = "cyan", content: @Composable () -> Unit) {
+fun AppSyncTheme(themeMode: AppThemeMode, accentColor: String = "cyan", uiStyle: AppUiStyle = AppUiStyle.MATERIAL, content: @Composable () -> Unit) {
     val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
     val dark = when (themeMode) {
         AppThemeMode.OLED, AppThemeMode.DARK, AppThemeMode.CYBERPUNK, AppThemeMode.LIQUID_GLASS -> true
@@ -182,7 +184,17 @@ fun AppSyncTheme(themeMode: AppThemeMode, accentColor: String = "cyan", content:
         AppThemeMode.CYBERPUNK -> CyberpunkColors
         AppThemeMode.LIQUID_GLASS -> LiquidGlassColors
     }
-    val colors = baseColors.copy(
+    val styledColors = when (uiStyle) {
+        AppUiStyle.CYBERPUNK -> CyberpunkColors
+        AppUiStyle.LIQUID_GLASS -> LiquidGlassColors.copy(
+            background = if (dark) Color(0xFF142331) else Color(0xFFDCE8EF),
+            onBackground = if (dark) Color(0xFFF3F8FF) else Color(0xFF172638),
+            onSurface = if (dark) Color(0xFFF3F8FF) else Color(0xFF172638),
+            onSurfaceVariant = if (dark) Color(0xFFC0D0DF) else Color(0xFF52677B)
+        )
+        else -> baseColors
+    }
+    val colors = styledColors.copy(
         primary = accent,
         surfaceTint = accent,
         onPrimary = if (accent.luminance() > 0.58f) Color(0xFF08212B) else Color.White
@@ -203,7 +215,7 @@ fun AppSyncTheme(themeMode: AppThemeMode, accentColor: String = "cyan", content:
         }
     }
     MaterialTheme(colorScheme = colors) {
-        CompositionLocalProvider(LocalAppThemeMode provides themeMode) {
+        CompositionLocalProvider(LocalAppThemeMode provides themeMode, LocalAppUiStyle provides uiStyle) {
             Box(Modifier.fillMaxSize()) {
                 AppSyncBackdrop(themeMode, systemDark)
                 content()
