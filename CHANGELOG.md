@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — Theme, headers, and app exit follow-up (2026-12-29)
+- Fixed Apps, Updates, and Settings page titles to explicitly use the active theme's on-background color.
+- Added Cyberpunk appearance mode with a violet-black palette and neon magenta, cyan, and violet roles.
+- Expanded accent choices from five to ten: cyan, purple, green, orange, pink, red, yellow, indigo, mint, and coral.
+- Renamed the Installing settings section to **Install options**.
+- Close app now stops sharing and its foreground service, removes the task, and terminates AppSync's process after a short cleanup delay. Active transfers remain protected.
+- Android does not expose a normal self-service API to place an app in the system Force stop state; process termination is the strongest safe in-app exit and does not override Android's force-stop controls.
+
 ## Unreleased — Home exit, theme navigation, and sync exclusions (2026-12-28)
 - Added a **Close app** action at the bottom of Home while retaining the Share AppSync shortcut.
 - The close action stops sharing and the foreground service when idle; it warns the user to finish or cancel active transfers instead of interrupting them.

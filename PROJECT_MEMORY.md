@@ -108,8 +108,8 @@ Last updated: 2026-12-28
 - Remaining performance verification: benchmark app scanning, icon loading, list scrolling, and simultaneous transfer updates on physical Android devices with small and large app inventories. Do not describe a runtime lag score as measured until such profiling is completed.
 
 ## Current beta build update — 2026-12-28
-- Added a Home-screen **Close app** button beside the retained Share AppSync shortcut. When transfers are active it warns the user to finish or cancel them first; when idle it stops the sharing server and foreground service before closing the app task.
-- Bottom-navigation icon, selection-indicator, and label colors are explicitly sourced from the active Material theme so Apps, Updates, and Settings stay legible in Dark and OLED modes.
+- Added a Home-screen **Close app** button beside the retained Share AppSync shortcut. When transfers are active it warns the user to finish or cancel them first; when idle it stops the sharing server and foreground service, removes the task, and terminates the app process.
+- Bottom-navigation colors use the active theme. Apps, Updates, and Settings page titles now explicitly use the theme's on-background color. Added Cyberpunk mode with neon magenta/cyan/violet roles and five new accent presets. Renamed Installing to Install options.
 - Automatic updated-app sync filters the persistent Apps blacklist on both outgoing and incoming package lists. Existing system-app and signer-mismatch exclusions remain in place, and missing apps are still not migrated by this update-only flow.
 - This update is being prepared on the `beta` branch for the user's next release build. Do not mark it released until CI succeeds and physical-device checks have been completed.
 

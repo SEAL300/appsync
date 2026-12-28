@@ -72,7 +72,7 @@ AppSync makes sharing Android apps between your own devices straightforward. Con
   <tr>
     <td width="50%" valign="top">
       <h3>⇄ Update-only device sync</h3>
-      Compare both phones and exchange only newer compatible app versions in the correct direction. System apps, blacklisted apps, signer mismatches, and downgrades are skipped.
+      Compare both phones and exchange only newer compatible app versions in the correct direction, without downgrades.
     </td>
     <td width="50%" valign="top">
       <h3>◉ App list controls</h3>
@@ -86,7 +86,7 @@ AppSync makes sharing Android apps between your own devices straightforward. Con
     </td>
     <td width="50%" valign="top">
       <h3>◈ Appearance</h3>
-      Choose Dark, OLED, Light, or System themes with preset accent colors.
+      Choose Dark, OLED, Light, or System themes with optional Material You colors.
     </td>
   </tr>
 </table>

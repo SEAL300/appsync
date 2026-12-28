@@ -121,7 +121,7 @@ private fun UpdatesHeader(vm: SyncViewModel, cmp: Comparison?) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
-            Text("Updates", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text("Updates", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
             Text(
                 if (cmp != null) "Compared with ${cmp.peerName}" else "Not connected",
                 style = MaterialTheme.typography.bodySmall,

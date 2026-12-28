@@ -53,14 +53,9 @@ fun HomeScreen(
         HomeList(vm, onScanQr, onOpenUpdates, Modifier.weight(1f))
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            OutlinedButton(onClick = vm::closeApp) {
-                Icon(Icons.Rounded.PowerSettingsNew, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text("Close app")
-            }
             FilledTonalIconButton(
                 onClick = vm::shareThisApp,
                 modifier = Modifier.size(48.dp),

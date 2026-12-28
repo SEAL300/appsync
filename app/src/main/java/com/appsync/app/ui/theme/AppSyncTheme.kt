@@ -86,7 +86,7 @@ fun AppSyncTheme(themeMode: AppThemeMode, accentColor: String = "cyan", content:
     val context = LocalContext.current
     val systemDark = isSystemInDarkTheme()
     val dark = when (themeMode) {
-        AppThemeMode.OLED, AppThemeMode.DARK -> true
+        AppThemeMode.OLED, AppThemeMode.DARK, AppThemeMode.CYBERPUNK -> true
         AppThemeMode.LIGHT -> false
         AppThemeMode.SYSTEM -> systemDark
     }
@@ -95,13 +95,32 @@ fun AppSyncTheme(themeMode: AppThemeMode, accentColor: String = "cyan", content:
         "green" -> if (dark) Color(0xFF67D6A3) else Color(0xFF087A50)
         "orange" -> if (dark) Color(0xFFFFB86B) else Color(0xFF9A4D00)
         "pink" -> if (dark) Color(0xFFFF83B8) else Color(0xFFB51F65)
+        "red" -> if (dark) Color(0xFFFF6878) else Color(0xFFB3263D)
+        "yellow" -> if (dark) Color(0xFFFFD76A) else Color(0xFF8A6500)
+        "indigo" -> if (dark) Color(0xFF899BFF) else Color(0xFF4354B8)
+        "mint" -> if (dark) Color(0xFF63E2CC) else Color(0xFF087D70)
+        "coral" -> if (dark) Color(0xFFFF8C78) else Color(0xFFB74432)
         else -> if (dark) Color(0xFF55C9F2) else Color(0xFF087FA8)
     }
+    val cyberpunkColors = darkColorScheme(
+        primary = Color(0xFFFF3EC8), onPrimary = Color(0xFF24001C),
+        primaryContainer = Color(0xFF57104C), onPrimaryContainer = Color(0xFFFFD7F5),
+        secondary = Color(0xFF35E7FF), onSecondary = Color(0xFF00252B),
+        secondaryContainer = Color(0xFF064653), onSecondaryContainer = Color(0xFFC7F8FF),
+        tertiary = Color(0xFFB78CFF), tertiaryContainer = Color(0xFF39245F),
+        onTertiaryContainer = Color(0xFFE9DFFF),
+        background = Color(0xFF090512), onBackground = Color(0xFFFFF1FC),
+        surface = Color(0xFF11091D), onSurface = Color(0xFFFFF1FC),
+        surfaceVariant = Color(0xFF1C102B), onSurfaceVariant = Color(0xFFE2CDEB),
+        outline = Color(0xFF69416F), outlineVariant = Color(0xFF3B2648),
+        surfaceTint = Color(0xFFFF3EC8)
+    )
     val baseColors = when (themeMode) {
         AppThemeMode.OLED -> AppSyncOledColors
         AppThemeMode.DARK -> AppSyncDarkColors
         AppThemeMode.LIGHT -> LightColors
         AppThemeMode.SYSTEM -> if (dark) AppSyncDarkColors else LightColors
+        AppThemeMode.CYBERPUNK -> cyberpunkColors
     }
     val colors = baseColors.copy(primary = accent, surfaceTint = accent, onPrimary = if (dark) Color(0xFF001F2B) else Color.White)
     val view = LocalView.current

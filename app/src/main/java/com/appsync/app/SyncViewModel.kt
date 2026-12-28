@@ -399,7 +399,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
         toast(if (closeWhenDone) "AppSync will close when all transfers finish" else "AppSync will stay open")
     }
 
-    /** Closes AppSync cleanly without interrupting an active transfer. */
+    /** Stops AppSync services and exits its process without interrupting active transfers. */
     fun closeApp() {
         if (transferMap.values.any { it.isActive }) {
             toast("Transfers are active. Finish or cancel them before closing AppSync.")
@@ -408,7 +408,12 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
         closeWhenDone = false
         if (serverRunning) stopServer()
         SyncService.stop(app)
-        _events.tryEmit(UiEvent.CloseApp)
+        viewModelScope.launch {
+            delay(150)
+            _events.tryEmit(UiEvent.CloseApp)
+            delay(300)
+            android.os.Process.killProcess(android.os.Process.myPid())
+        }
     }
 
     private fun shutdownApp() {
@@ -477,7 +482,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun changeAccentColor(color: String) {
-        if (color !in setOf("cyan", "purple", "green", "orange", "pink")) return
+        if (color !in setOf("cyan", "purple", "green", "orange", "pink", "red", "yellow", "indigo", "mint", "coral")) return
         accentColor = color
         prefs.edit().putString("accent_color", color).apply()
     }

@@ -81,33 +81,42 @@ private fun SettingsList(vm: SyncViewModel, actions: PermissionActions, modifier
                     "purple" to Color(0xFFB56AE8),
                     "green" to Color(0xFF63C58B),
                     "orange" to Color(0xFFFFA45B),
-                    "pink" to Color(0xFFF27DB5)
+                    "pink" to Color(0xFFF27DB5),
+                    "red" to Color(0xFFFF5C67),
+                    "yellow" to Color(0xFFFFD45C),
+                    "indigo" to Color(0xFF7188FF),
+                    "mint" to Color(0xFF55DCC4),
+                    "coral" to Color(0xFFFF806B)
                 )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    accents.forEach { (key, swatch) ->
-                        val selected = vm.accentColor == key
-                        Surface(
-                            onClick = { vm.changeAccentColor(key) },
-                            shape = CircleShape,
-                            color = swatch,
-                            border = BorderStroke(
-                                if (selected) 3.dp else 1.dp,
-                                if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-                            ),
-                            modifier = Modifier.size(36.dp)
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    accents.chunked(5).forEach { rowAccents ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                if (selected) {
-                                    Icon(
-                                        Icons.Rounded.Check,
-                                        contentDescription = "$key selected",
-                                        tint = Color.Black,
-                                        modifier = Modifier.size(18.dp)
-                                    )
+                            rowAccents.forEach { (key, swatch) ->
+                                val selected = vm.accentColor == key
+                                Surface(
+                                    onClick = { vm.changeAccentColor(key) },
+                                    shape = CircleShape,
+                                    color = swatch,
+                                    border = BorderStroke(
+                                        if (selected) 3.dp else 1.dp,
+                                        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+                                    ),
+                                    modifier = Modifier.size(36.dp)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        if (selected) {
+                                            Icon(
+                                                Icons.Rounded.Check,
+                                                contentDescription = "$key selected",
+                                                tint = Color.Black,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -117,7 +126,7 @@ private fun SettingsList(vm: SyncViewModel, actions: PermissionActions, modifier
         }
 
         item {
-            SettingsSection("installing", Icons.Rounded.InstallMobile, "Installing") {
+            SettingsSection("installing", Icons.Rounded.InstallMobile, "Install options") {
                 SwitchRow(
                     "Install automatically",
                     "Install apps as soon as they arrive from the other device",

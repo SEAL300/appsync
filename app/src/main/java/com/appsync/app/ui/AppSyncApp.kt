@@ -135,26 +135,14 @@ fun AppSyncApp(vm: SyncViewModel = rememberAppViewModel()) {
             snackbarHost = { SnackbarHost(snackbar) },
             bottomBar = {
                 // Hide the app navigation while typing so the Updates search + tabs sit right above the keyboard.
-                if (!imeOpen) NavigationBar(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                    tonalElevation = 0.dp
-                ) {
-                    val navColors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = MaterialTheme.colorScheme.primary,
-                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        indicatorColor = MaterialTheme.colorScheme.secondaryContainer
-                    )
+                if (!imeOpen) NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                     val updates = vm.visibleComparison?.updatesCount ?: 0
-                    NavItem(pagerState.currentPage == PAGE_HOME, "Home", Icons.Rounded.Home, navColors) {
+                    NavItem(pagerState.currentPage == PAGE_HOME, "Home", Icons.Rounded.Home) {
                         scope.launch { pagerState.animateScrollToPage(PAGE_HOME) }
                     }
                     NavigationBarItem(
                         selected = pagerState.currentPage == PAGE_UPDATES,
                         onClick = { scope.launch { pagerState.animateScrollToPage(PAGE_UPDATES) } },
-                        colors = navColors,
                         icon = {
                             BadgedBox(badge = { if (updates > 0) Badge { Text("$updates") } }) {
                                 Icon(Icons.Rounded.SyncAlt, null)
@@ -162,10 +150,10 @@ fun AppSyncApp(vm: SyncViewModel = rememberAppViewModel()) {
                         },
                         label = { Text("Updates") }
                     )
-                    NavItem(pagerState.currentPage == PAGE_APPS, "Apps", Icons.Rounded.Apps, navColors) {
+                    NavItem(pagerState.currentPage == PAGE_APPS, "Apps", Icons.Rounded.Apps) {
                         scope.launch { pagerState.animateScrollToPage(PAGE_APPS) }
                     }
-                    NavItem(pagerState.currentPage == PAGE_SETTINGS, "Settings", Icons.Rounded.Settings, navColors) {
+                    NavItem(pagerState.currentPage == PAGE_SETTINGS, "Settings", Icons.Rounded.Settings) {
                         scope.launch { pagerState.animateScrollToPage(PAGE_SETTINGS) }
                     }
                 }
@@ -231,16 +219,9 @@ private fun RowScope.NavItem(
     selected: Boolean,
     label: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
-    colors: NavigationBarItemColors,
     onClick: () -> Unit
 ) {
-    NavigationBarItem(
-        selected = selected,
-        onClick = onClick,
-        colors = colors,
-        icon = { Icon(icon, null) },
-        label = { Text(label) }
-    )
+    NavigationBarItem(selected = selected, onClick = onClick, icon = { Icon(icon, null) }, label = { Text(label) })
 }
 
 private fun launchShare(context: Context, uris: List<Uri>) {
