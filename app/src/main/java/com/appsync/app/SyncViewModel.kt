@@ -88,7 +88,6 @@ sealed interface UiEvent {
     data class OpenUrl(val url: String) : UiEvent
     data object OpenShizukuApp : UiEvent
     data object PickFolder : UiEvent
-    data object ShowQr : UiEvent
     data class ConfirmInstallAnyway(val filePaths: List<String>, val reason: String) : UiEvent
 }
 
@@ -592,7 +591,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
         if (serverRunning) stopServer() else startServer()
     }
 
-    private fun startServer(showQr: Boolean = true) {
+    private fun startServer() {
         refreshLocalNet()
         if (localNetworkOnly && (localNet == null || !localNet!!.isLocalLink)) {
             toast("No local Wi-Fi or hotspot address is available")
@@ -604,7 +603,6 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
                 serverRunning = true
                 startNsdAdvertisement()
                 statusText = "Sharing this device"
-                if (showQr) _events.tryEmit(UiEvent.ShowQr)
             }
             .onFailure {
                 serverRunning = false
@@ -654,7 +652,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
         pairing.code?.let { peerCodeInput = it }
         // The scanned peer is already sharing (its QR came from its active server).
         // Start sharing locally before connecting so both phones are ready for sync.
-        if (!serverRunning) startServer(showQr = false)
+        if (!serverRunning) startServer()
         connect()
     }
 
@@ -723,8 +721,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
         autoSyncOnConnect = enabled
         prefs.edit().putBoolean("auto_sync_on_connect", enabled).apply()
         if (enabled) {
-            if (!serverRunning) startServer(showQr = true)
-            else _events.tryEmit(UiEvent.ShowQr)
+            if (!serverRunning) startServer()
             if (connectedBase != null) {
                 startConnectAndSync()
             } else {
@@ -833,7 +830,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
 
                 // Make the connection bidirectional and exchange pairing details over
                 // the already authenticated connection.
-                if (!serverRunning) startServer(showQr = false)
+                if (!serverRunning) startServer()
                 if (advertiseBack && serverRunning) {
                     val address = localNet?.let { "http://${it.ip}:${SyncConfig.PORT}" }
                     if (address != null) {
