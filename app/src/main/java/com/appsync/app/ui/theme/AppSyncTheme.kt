@@ -226,6 +226,28 @@ fun AppSyncTheme(themeMode: AppThemeMode, accentColor: String = "cyan", uiStyle:
 
 @Composable
 private fun AppSyncBackdrop(themeMode: AppThemeMode, systemDark: Boolean) {
+    val style = LocalAppUiStyle.current
+    if (style == AppUiStyle.LIQUID_GLASS) {
+        Canvas(Modifier.fillMaxSize()) {
+            drawRect(Brush.linearGradient(
+                if (systemDark || themeMode == AppThemeMode.DARK || themeMode == AppThemeMode.OLED)
+                    listOf(Color(0xFF142331), Color(0xFF263F50), Color(0xFF172B3B))
+                else listOf(Color(0xFFE8F1F5), Color(0xFFB7CBD6), Color(0xFFDCE8EF)),
+                start = Offset.Zero, end = Offset(size.width, size.height)
+            ))
+            drawCircle(Brush.radialGradient(listOf(Color(0xAAFFFFFF), Color.Transparent), Offset(size.width * 0.12f, size.height * 0.17f), size.maxDimension * 0.66f), size.maxDimension * 0.66f, Offset(size.width * 0.12f, size.height * 0.17f))
+            drawCircle(Brush.radialGradient(listOf(Color(0x5579B6D2), Color.Transparent), Offset(size.width * 0.9f, size.height * 0.58f), size.maxDimension * 0.72f), size.maxDimension * 0.72f, Offset(size.width * 0.9f, size.height * 0.58f))
+        }
+        return
+    }
+    if (style == AppUiStyle.CYBERPUNK) {
+        Canvas(Modifier.fillMaxSize()) {
+            drawRect(Color(0xFF02090C))
+            drawCircle(Brush.radialGradient(listOf(Color(0x3334E8F1), Color.Transparent), Offset.Zero, size.maxDimension * 0.9f), size.maxDimension * 0.9f, Offset.Zero)
+            drawCircle(Brush.radialGradient(listOf(Color(0x22FF3F83), Color.Transparent), Offset(size.width, size.height), size.maxDimension * 0.7f), size.maxDimension * 0.7f, Offset(size.width, size.height))
+        }
+        return
+    }
     when (themeMode) {
         AppThemeMode.OLED -> Box(Modifier.fillMaxSize().background(Color.Black))
         AppThemeMode.DARK -> Canvas(Modifier.fillMaxSize()) {
