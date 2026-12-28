@@ -46,7 +46,7 @@ Last updated: 2026-12-28
 - Optional Shizuku-assisted silent installation in the GitHub flavor.
 - Transfer pause, resume controls where supported by the current transfer flow, cancel, retry, progress, speed, and ETA.
 - Received-file management, storage/cache cleanup, app inventory export, and app backup actions.
-- OLED, Dark, Light, and System themes with a preset accent-color chooser.
+- OLED, Dark, Light, System, Cyberpunk, and Liquid Glass themes. Cyberpunk uses a near-black grid and angular neon-framed cards; Liquid Glass uses a cool frosted backdrop and translucent surfaces. Accent customization includes five presets plus a hue/saturation color wheel that stores a hex color and remains compatible with older preset preferences.
 
 ## Core feature summary
 - **Local device sharing:** discover and pair nearby Android devices over Wi-Fi or a personal hotspot using QR codes, an 8-digit pairing code, a shared address, or manual connection details. Paired devices can exchange connection details and enable mutual sharing.
