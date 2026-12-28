@@ -7,6 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -65,8 +66,7 @@ private fun SettingsList(vm: SyncViewModel, actions: PermissionActions, modifier
         item { Text("Settings", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold) }
 
         item {
-            SyncCard {
-                SettingsTitle(Icons.Rounded.Palette, "Appearance")
+            SettingsSection("appearance", Icons.Rounded.Palette, "Appearance") {
                 Row(
                     modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -117,74 +117,7 @@ private fun SettingsList(vm: SyncViewModel, actions: PermissionActions, modifier
         }
 
         item {
-            SyncCard {
-                SettingsTitle(Icons.Rounded.WifiTethering, "Connection")
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ConnectionMode.entries.forEach { mode ->
-                        FilterChip(selected = vm.connectionMode == mode, onClick = { vm.selectConnectionMode(mode) }, label = { Text(mode.label) })
-                    }
-                }
-                OutlinedButton(
-                    onClick = {
-                        if (!NetUtils.openConnectionSettings(context, vm.connectionMode)) {
-                            vm.toast("Couldn't open the system settings")
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text("Open ${vm.connectionMode.label} settings") }
-                SwitchRow(
-                    "Local network only",
-                    "Only talk to devices on your own Wi-Fi or hotspot",
-                    vm.localNetworkOnly,
-                    vm::changeLocalNetworkOnly
-                )
-            }
-        }
-
-        item {
-            SyncCard {
-                SettingsTitle(Icons.Rounded.Folder, "Save folder")
-                Text(
-                    folderName ?: "Not set",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                OutlinedButton(onClick = actions.pickFolder, modifier = Modifier.fillMaxWidth()) {
-                    Text(if (folderName == null) "Choose folder" else "Change folder")
-                }
-            }
-        }
-
-        item {
-            SyncCard {
-                SettingsTitle(Icons.Rounded.Folder, "Storage")
-                Text("Received files: ${formatSize(vm.receivedStorageBytes)}", style = MaterialTheme.typography.bodyMedium)
-                Text("Temporary share cache: ${formatSize(vm.sharedStorageBytes)}", style = MaterialTheme.typography.bodyMedium)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    OutlinedButton(onClick = vm::clearAllReceived, modifier = Modifier.weight(1f)) { Text("Clear received") }
-                    OutlinedButton(onClick = vm::clearSharedCache, modifier = Modifier.weight(1f)) { Text("Clear cache") }
-                }
-            }
-        }
-
-        item {
-            SyncCard {
-                SettingsTitle(Icons.Rounded.Apps, "App inventory")
-                Text("Export a CSV inventory or back up all installed user apps to your selected folder.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                OutlinedButton(onClick = vm::exportAppInventory, modifier = Modifier.fillMaxWidth()) { Text("Export CSV inventory") }
-                Button(
-                    onClick = { vm.saveToFolder(vm.apps.filter { !it.isSystemApp }) },
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = vm.apps.isNotEmpty()
-                ) { Text("Back up all user apps") }
-            }
-        }
-
-        item {
-            SyncCard {
-                SettingsTitle(Icons.Rounded.InstallMobile, "Installing")
+            SettingsSection("installing", Icons.Rounded.InstallMobile, "Installing") {
                 SwitchRow(
                     "Install automatically",
                     "Install apps as soon as they arrive from the other device",
@@ -207,8 +140,7 @@ private fun SettingsList(vm: SyncViewModel, actions: PermissionActions, modifier
         }
 
         if (BuildConfig.SHIZUKU_ENABLED) item {
-            SyncCard {
-                SettingsTitle(Icons.Rounded.Bolt, "Shizuku (silent install)")
+            SettingsSection("shizuku", Icons.Rounded.Bolt, "Shizuku (silent install)") {
                 val (statusText, buttonText) = when (vm.shizukuState) {
                     ShizukuState.NOT_INSTALLED -> "Shizuku isn't installed on this phone." to "Get Shizuku"
                     ShizukuState.NOT_RUNNING -> "Shizuku is installed but not running." to "Open Shizuku"
@@ -236,9 +168,67 @@ private fun SettingsList(vm: SyncViewModel, actions: PermissionActions, modifier
             }
         }
 
-        if (BuildConfig.SHIZUKU_ENABLED) item {
-            SyncCard {
-                SettingsTitle(Icons.Rounded.Favorite, "Support AppSync")
+        item {
+            SettingsSection("save_folder", Icons.Rounded.Folder, "Save folder") {
+                Text(
+                    folderName ?: "Not set",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                OutlinedButton(onClick = actions.pickFolder, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (folderName == null) "Choose folder" else "Change folder")
+                }
+                Spacer(Modifier.height(4.dp))
+                Text("Storage", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text("Received files: ${formatSize(vm.receivedStorageBytes)}", style = MaterialTheme.typography.bodyMedium)
+                Text("Temporary share cache: ${formatSize(vm.sharedStorageBytes)}", style = MaterialTheme.typography.bodyMedium)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick = vm::clearAllReceived, modifier = Modifier.weight(1f)) { Text("Clear received") }
+                    OutlinedButton(onClick = vm::clearSharedCache, modifier = Modifier.weight(1f)) { Text("Clear cache") }
+                }
+            }
+        }
+
+        item {
+            SettingsSection("connection", Icons.Rounded.WifiTethering, "Connection mode") {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ConnectionMode.entries.forEach { mode ->
+                        FilterChip(selected = vm.connectionMode == mode, onClick = { vm.selectConnectionMode(mode) }, label = { Text(mode.label) })
+                    }
+                }
+                OutlinedButton(
+                    onClick = {
+                        if (!NetUtils.openConnectionSettings(context, vm.connectionMode)) {
+                            vm.toast("Couldn't open the system settings")
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("Open ${vm.connectionMode.label} settings") }
+                SwitchRow(
+                    "Local network only",
+                    "Only talk to devices on your own Wi-Fi or hotspot",
+                    vm.localNetworkOnly,
+                    vm::changeLocalNetworkOnly
+                )
+            }
+        }
+
+        item {
+            SettingsSection("inventory", Icons.Rounded.Apps, "App inventory") {
+                Text("Export a CSV inventory or back up all installed user apps to your selected folder.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedButton(onClick = vm::exportAppInventory, modifier = Modifier.fillMaxWidth()) { Text("Export CSV inventory") }
+                Button(
+                    onClick = { vm.saveToFolder(vm.apps.filter { !it.isSystemApp }) },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = vm.apps.isNotEmpty()
+                ) { Text("Back up all user apps") }
+            }
+        }
+
+        item {
+            SettingsSection("support", Icons.Rounded.Favorite, "Support") {
                 Text(
                     "If AppSync is useful to you, you can support its continued development. Contributions are completely optional.",
                     style = MaterialTheme.typography.bodySmall,
@@ -283,15 +273,13 @@ private fun SettingsList(vm: SyncViewModel, actions: PermissionActions, modifier
         }
 
         item {
-            SyncCard {
-                SettingsTitle(Icons.Rounded.Security, "Permissions")
+            SettingsSection("permissions", Icons.Rounded.Security, "Permission") {
                 PermissionRows(vm, actions)
             }
         }
 
         item {
-            SyncCard {
-                SettingsTitle(Icons.Rounded.Info, "About")
+            SettingsSection("about", Icons.Rounded.Info, "About") {
                 Text("AppSync $version", style = MaterialTheme.typography.bodyMedium)
                 Text(
                     "Compare apps between two phones over your local network and send what's missing or newer.",
@@ -328,6 +316,53 @@ private fun SettingsList(vm: SyncViewModel, actions: PermissionActions, modifier
                     Text("AppSync Website")
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun SettingsSection(
+    sectionKey: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val context = LocalContext.current
+    val preferences = remember(context) {
+        context.getSharedPreferences("appsync_settings_sections", Context.MODE_PRIVATE)
+    }
+    var expanded by remember(sectionKey) {
+        mutableStateOf(preferences.getBoolean("section_$sectionKey", true))
+    }
+
+    SyncCard {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable {
+                    expanded = !expanded
+                    preferences.edit().putBoolean("section_$sectionKey", expanded).apply()
+                }
+                .padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.width(12.dp))
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1f)
+            )
+            Icon(
+                if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                contentDescription = if (expanded) "Collapse $title" else "Expand $title",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        if (expanded) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            content()
         }
     }
 }
