@@ -5,6 +5,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
@@ -13,6 +14,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -22,6 +26,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.appsync.app.data.IconCache
+import com.appsync.app.model.AppThemeMode
+import com.appsync.app.ui.theme.LocalAppThemeMode
 import com.appsync.app.model.TransferDirection
 import com.appsync.app.model.TransferProgress
 import com.appsync.app.model.TransferState
@@ -29,15 +35,51 @@ import com.appsync.app.util.formatSize
 
 @Composable
 fun SyncCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val themeMode = LocalAppThemeMode.current
+    val cyberpunk = themeMode == AppThemeMode.CYBERPUNK
+    val glass = themeMode == AppThemeMode.LIQUID_GLASS
+    val cardShape = if (cyberpunk) CutCornerShape(16.dp) else RoundedCornerShape(if (glass) 26.dp else 22.dp)
+    val cardColor = when {
+        cyberpunk -> Color(0xE20A252B)
+        glass -> Color(0xA63F6075)
+        else -> MaterialTheme.colorScheme.surfaceVariant
+    }
+    val borderColor = when {
+        cyberpunk -> Color(0xBB39E7F0)
+        glass -> Color(0xBFFFFFFF)
+        else -> MaterialTheme.colorScheme.outlineVariant
+    }
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        shape = cardShape,
+        color = cardColor,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = BorderStroke(if (cyberpunk) 1.5.dp else 1.dp, borderColor)
     ) {
+        val decoration = when {
+            cyberpunk -> Modifier.drawBehind {
+                val stroke = 2.dp.toPx()
+                val corner = 18.dp.toPx()
+                val neon = Color(0xFF38E8F1)
+                val hot = Color(0xFFFF526E)
+                drawLine(hot, Offset(0f, corner), Offset(corner, 0f), stroke)
+                drawLine(hot, Offset(corner + 8.dp.toPx(), 0f), Offset(corner + 54.dp.toPx(), 0f), stroke)
+                drawLine(neon, Offset(size.width - corner, size.height), Offset(size.width, size.height - corner), stroke)
+                drawLine(neon, Offset(size.width - corner - 54.dp.toPx(), size.height), Offset(size.width - corner - 8.dp.toPx(), size.height), stroke)
+            }
+            glass -> Modifier.drawBehind {
+                val inset = 20.dp.toPx()
+                drawLine(
+                    Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.62f), Color.Transparent)),
+                    Offset(inset, 0f),
+                    Offset(size.width - inset, 0f),
+                    1.4.dp.toPx()
+                )
+            }
+            else -> Modifier
+        }
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.fillMaxWidth().then(decoration).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             content = content
         )
