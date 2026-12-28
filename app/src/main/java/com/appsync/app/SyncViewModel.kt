@@ -399,6 +399,18 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
         toast(if (closeWhenDone) "AppSync will close when all transfers finish" else "AppSync will stay open")
     }
 
+    /** Closes AppSync cleanly without interrupting an active transfer. */
+    fun closeApp() {
+        if (transferMap.values.any { it.isActive }) {
+            toast("Transfers are active. Finish or cancel them before closing AppSync.")
+            return
+        }
+        closeWhenDone = false
+        if (serverRunning) stopServer()
+        SyncService.stop(app)
+        _events.tryEmit(UiEvent.CloseApp)
+    }
+
     private fun shutdownApp() {
         closeWhenDone = false
         if (serverRunning) stopServer()
@@ -765,13 +777,13 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
                 val signatureBlocked = current.signatureMismatch
                 val toSend = current.newerHere.filter { item ->
                     val remote = remoteMap[item.packageName]
-                    !item.isSystemApp && remote != null && !remote.isSystemApp &&
+                    !item.isSystemApp && item.packageName !in blacklistedAppPackages && remote != null && !remote.isSystemApp &&
                         item.versionCode > remote.versionCode &&
                         item.packageName !in signatureBlocked
                 }
                 val toReceive = current.newerThere.filter { remote ->
                     val local = localMap[remote.packageName]
-                    !remote.isSystemApp && local != null && !local.isSystemApp &&
+                    !remote.isSystemApp && remote.packageName !in blacklistedAppPackages && local != null && !local.isSystemApp &&
                         remote.versionCode > local.versionCode &&
                         remote.packageName !in signatureBlocked
                 }

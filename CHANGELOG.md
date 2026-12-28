@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — Home exit, theme navigation, and sync exclusions (2026-12-28)
+- Added a **Close app** action at the bottom of Home while retaining the Share AppSync shortcut.
+- The close action stops sharing and the foreground service when idle; it warns the user to finish or cancel active transfers instead of interrupting them.
+- Applied the active theme's color scheme to the bottom navigation surface, icons, selection indicator, and Home / Updates / Apps / Settings labels so they remain readable in Dark and OLED modes.
+- Automatic **Sync updated apps** now skips packages hidden with the persistent Apps blacklist in both send and receive directions, in addition to its existing system-app and signing-mismatch exclusions.
+- CI and physical-device verification are required before this update is treated as release-ready.
+
 ## Unreleased — Performance and scan efficiency (2026-12-28)
 - Removed unused transfer-progress subscriptions from Apps and Updates so frequent progress events no longer trigger pointless screen recompositions.
 - Memoized the Apps blacklist filter and the Updates search/comparison result lists to avoid rebuilding them on unrelated state changes.
