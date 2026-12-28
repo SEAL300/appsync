@@ -258,7 +258,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
         autoSyncProvider = { autoSyncOnConnect },
         onPeerPairing = { address, code ->
             viewModelScope.launch(Dispatchers.Main.immediate) {
-                fetchPeer(address, code, announce = false, advertiseBack = false, allowRemoteAutoSync = false)
+                fetchPeer(address, code, announce = false, advertiseBack = false, allowAutoSyncStart = false)
             }
         },
         receiveDirProvider = { receiveDir() },
@@ -815,7 +815,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
         code: String,
         announce: Boolean,
         advertiseBack: Boolean = true,
-        allowRemoteAutoSync: Boolean = true
+        allowAutoSyncStart: Boolean = true
     ) {
         viewModelScope.launch {
             if (announce) {
@@ -843,7 +843,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
                     }
                 }
 
-                if (autoSyncOnConnect || (allowRemoteAutoSync && remoteAutoSync)) {
+                if (allowAutoSyncStart && (autoSyncOnConnect || remoteAutoSync)) {
                     if (!isConnectAndSyncRunning) startConnectAndSync()
                 }
             }.onFailure { e ->
