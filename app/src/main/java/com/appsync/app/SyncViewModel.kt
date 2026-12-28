@@ -133,7 +133,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
     var updatesTab by mutableStateOf(UpdatesTab.SEND)
     var updatesQuery by mutableStateOf("")
     var hideDifferentSignature by mutableStateOf(prefs.getBoolean("hide_diff_signature", true)); private set
-    var hideSystemInUpdates by mutableStateOf(prefs.getBoolean("hide_system_updates", false)); private set
+    var hideSystemInUpdates by mutableStateOf(prefs.getBoolean("hide_system_updates", true)); private set
     var hiddenUpdatePackages by mutableStateOf(
         prefs.getStringSet("hidden_update_packages", emptySet())?.toSet() ?: emptySet()
     ); private set
