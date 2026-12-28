@@ -2,6 +2,7 @@ package com.appsync.app.ui
 
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.graphics.Bitmap
 import android.content.Context
 
 import androidx.compose.animation.core.animateFloatAsState
@@ -21,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -32,21 +34,23 @@ import com.appsync.app.R
 import com.appsync.app.SyncViewModel
 import com.appsync.app.ads.AdBanner
 import com.appsync.app.model.PeerState
+import com.appsync.app.net.NetUtils
 import com.appsync.app.model.SyncConfig
 import com.appsync.app.model.TransferProgress
 import com.appsync.app.model.TransferState
 import com.appsync.app.util.formatSize
 import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 fun HomeScreen(
     vm: SyncViewModel,
     onScanQr: () -> Unit,
-    onShowQr: () -> Unit,
     onOpenUpdates: () -> Unit
 ) {
     Column(Modifier.fillMaxSize()) {
-        HomeList(vm, onScanQr, onShowQr, onOpenUpdates, Modifier.weight(1f))
+        HomeList(vm, onScanQr, onOpenUpdates, Modifier.weight(1f))
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.End,
@@ -68,7 +72,6 @@ fun HomeScreen(
 private fun HomeList(
     vm: SyncViewModel,
     onScanQr: () -> Unit,
-    onShowQr: () -> Unit,
     onOpenUpdates: () -> Unit,
     modifier: Modifier
 ) {
@@ -101,7 +104,7 @@ private fun HomeList(
                 canRetry = vm::canRetry
             )
         }
-        item(key = "share") { ShareCard(vm, onShowQr, onScanQr, onOpenUpdates) }
+        item(key = "share") { ShareCard(vm, onScanQr, onOpenUpdates) }
         if (vm.receivedFiles.isNotEmpty()) {
             item(key = "received") { ReceivedCard(vm) }
         }
@@ -253,8 +256,14 @@ private fun TransferSummary(
 }
 
 @Composable
-private fun ShareCard(vm: SyncViewModel, onShowQr: () -> Unit, onScanQr: () -> Unit, onOpenUpdates: () -> Unit) {
+private fun ShareCard(vm: SyncViewModel, onScanQr: () -> Unit, onOpenUpdates: () -> Unit) {
     val context = LocalContext.current
+    val pairLink = vm.pairLink
+    val qrBitmap by produceState<Bitmap?>(initialValue = null, pairLink, vm.serverRunning) {
+        value = if (vm.serverRunning && pairLink != null) {
+            withContext(Dispatchers.Default) { NetUtils.generateQr(pairLink, 360) }
+        } else null
+    }
     SyncCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.WifiTethering, null, tint = MaterialTheme.colorScheme.primary)
@@ -290,28 +299,75 @@ private fun ShareCard(vm: SyncViewModel, onShowQr: () -> Unit, onScanQr: () -> U
         }
         if (vm.serverRunning) {
             HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 Column(Modifier.weight(1f)) {
-                    Text("Pair code", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "Pair code",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f)
+                        )
+                        IconButton(
+                            onClick = { copyText(context, vm.pairCode) },
+                            modifier = Modifier.size(36.dp)
+                        ) {
+                            Icon(Icons.Rounded.ContentCopy, "Copy pair code", Modifier.size(19.dp))
+                        }
+                    }
                     Text(
                         vm.pairCode.chunked(3).joinToString(" "),
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 28.sp,
+                        fontSize = 22.sp,
                         fontWeight = FontWeight.Bold,
-                        letterSpacing = 2.sp
+                        letterSpacing = 1.5.sp,
+                        maxLines = 1
                     )
                     val address = vm.localNet?.let { "${it.ip}:${SyncConfig.PORT}" }
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(address ?: "Waiting for network…", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        if (address != null) IconButton(onClick = { copyText(context, address) }) { Icon(Icons.Rounded.ContentCopy, "Copy IP address") }
+                        Text(
+                            address ?: "Waiting for network…",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
+                        if (address != null) {
+                            IconButton(
+                                onClick = { copyText(context, address) },
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                Icon(Icons.Rounded.ContentCopy, "Copy IP address", Modifier.size(17.dp))
+                            }
+                        }
                     }
                 }
-                Column(horizontalAlignment = Alignment.End) {
-                    IconButton(onClick = { copyText(context, vm.pairCode) }) { Icon(Icons.Rounded.ContentCopy, "Copy pair code") }
-                    FilledTonalButton(onClick = onShowQr) {
-                    Icon(Icons.Rounded.QrCode2, null, Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("QR")
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = Color.White,
+                    contentColor = Color.Black,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                ) {
+                    Box(
+                        modifier = Modifier.size(116.dp).padding(6.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (qrBitmap != null) {
+                            Image(
+                                bitmap = qrBitmap!!.asImageBitmap(),
+                                contentDescription = "Pairing QR code",
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        } else {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(22.dp),
+                                strokeWidth = 2.dp
+                            )
+                        }
                     }
                 }
             }
