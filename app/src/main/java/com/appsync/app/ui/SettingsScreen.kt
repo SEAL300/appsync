@@ -6,7 +6,12 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
@@ -62,19 +67,50 @@ private fun SettingsList(vm: SyncViewModel, actions: PermissionActions, modifier
         item {
             SyncCard {
                 SettingsTitle(Icons.Rounded.Palette, "Appearance")
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     AppThemeMode.entries.forEach { mode ->
                         FilterChip(selected = vm.themeMode == mode, onClick = { vm.setTheme(mode) }, label = { Text(mode.label) })
                     }
                 }
                 Text("Accent color", style = MaterialTheme.typography.labelLarge)
                 val accents = listOf(
-                    "cyan" to "Cyan", "purple" to "Purple", "green" to "Green",
-                    "orange" to "Orange", "pink" to "Pink"
+                    "cyan" to Color(0xFF55C9EA),
+                    "purple" to Color(0xFFB56AE8),
+                    "green" to Color(0xFF63C58B),
+                    "orange" to Color(0xFFFFA45B),
+                    "pink" to Color(0xFFF27DB5)
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    accents.forEach { (key, label) ->
-                        FilterChip(selected = vm.accentColor == key, onClick = { vm.changeAccentColor(key) }, label = { Text(label) })
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    accents.forEach { (key, swatch) ->
+                        val selected = vm.accentColor == key
+                        Surface(
+                            onClick = { vm.changeAccentColor(key) },
+                            shape = CircleShape,
+                            color = swatch,
+                            border = BorderStroke(
+                                if (selected) 3.dp else 1.dp,
+                                if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+                            ),
+                            modifier = Modifier.size(36.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                if (selected) {
+                                    Icon(
+                                        Icons.Rounded.Check,
+                                        contentDescription = "$key selected",
+                                        tint = Color.Black,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }

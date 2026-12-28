@@ -267,6 +267,25 @@ private fun ShareCard(vm: SyncViewModel, onShowQr: () -> Unit, onScanQr: () -> U
             }
             Switch(checked = vm.serverRunning, onCheckedChange = { vm.toggleServer() })
         }
+        OutlinedButton(
+            onClick = vm::toggleAutoSyncOnConnect,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Icon(
+                if (vm.autoSyncOnConnect) Icons.Rounded.Sync else Icons.Rounded.SyncAlt,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(if (vm.autoSyncOnConnect) "Auto sync enabled" else "Sync updated apps")
+        }
+        if (vm.autoSyncOnConnect) {
+            Text(
+                "Sharing is enabled. Updated apps will sync automatically when you connect to another device.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
         if (vm.serverRunning) {
             HorizontalDivider(color = MaterialTheme.colorScheme.outline)
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -293,18 +312,6 @@ private fun ShareCard(vm: SyncViewModel, onShowQr: () -> Unit, onScanQr: () -> U
                     Text("QR")
                     }
                 }
-            }
-            OutlinedButton(
-                onClick = vm::startConnectAndSync,
-                enabled = vm.peerState is PeerState.Connected && !vm.isConnectAndSyncRunning,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Icon(Icons.Rounded.Sync, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(if (vm.isConnectAndSyncRunning) "Syncing updated apps…" else "Sync updated apps")
-            }
-            if (vm.peerState !is PeerState.Connected) {
-                Text("Connect to the other phone first. Only newer compatible app versions will be exchanged.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

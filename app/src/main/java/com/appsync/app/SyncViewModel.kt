@@ -110,6 +110,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
     var deleteAfterInstall by mutableStateOf(prefs.getBoolean("delete_after_install", true)); private set
     var onboardingDone by mutableStateOf(prefs.getBoolean("onboarding_done", false)); private set
     var autoSaveReceived by mutableStateOf(prefs.getBoolean("auto_save_received", false)); private set
+    var autoSyncOnConnect by mutableStateOf(prefs.getBoolean("auto_sync_on_connect", false)); private set
 
     /** When true the app closes itself (server, service, process) as soon as every transfer is finished. */
     var closeWhenDone by mutableStateOf(false); private set
@@ -711,6 +712,22 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
      * Each side sends only when its installed versionCode is strictly newer.
      * Missing apps are deliberately not migrated by this mode.
      */
+    fun toggleAutoSyncOnConnect() {
+        val enabled = !autoSyncOnConnect
+        autoSyncOnConnect = enabled
+        prefs.edit().putBoolean("auto_sync_on_connect", enabled).apply()
+        if (enabled) {
+            if (!serverRunning) startServer(showQr = false)
+            if (connectedBase != null) {
+                startConnectAndSync()
+            } else {
+                toast("Sharing enabled. Connect to another device to sync updated apps automatically.")
+            }
+        } else {
+            toast("Automatic app sync disabled")
+        }
+    }
+
     fun startConnectAndSync() {
         val base = connectedBase
         if (base == null) {
@@ -798,6 +815,9 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
                 peerState = PeerState.Connected(name, list.size)
                 statusText = "Connected to $name"
                 recomputeComparison()
+                if (autoSyncOnConnect && serverRunning) {
+                    startConnectAndSync()
+                }
             }.onFailure { e ->
                 if (announce) {
                     connectedBase = null

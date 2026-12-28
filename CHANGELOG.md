@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — Automatic sync and compact navigation
+- Made the Apps alphabet rail swipeable so users can scrub through letters and jump to matching app groups.
+- Added a Home-screen automatic updated-app sync control. It enables device sharing and starts the existing bidirectional newer-version sync automatically after a connection is established.
+- Replaced text-heavy accent-color chips with compact circular swatches and made the appearance theme selector horizontally scrollable on narrow screens.
+
 ## Unreleased — Beta transfer and Apps UI follow-up (2026-12-27)
 - Fixed the app-list item animation to use the supported Compose `Modifier.animateItem()` API so CI compilation can proceed.
 - Restored an always-accessible **Close after complete** control in the Transfers card, backed by the existing transfer-completion shutdown behavior.

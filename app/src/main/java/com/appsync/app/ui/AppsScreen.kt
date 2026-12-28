@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
@@ -242,18 +244,42 @@ private fun AppList(
                     item { Spacer(Modifier.height(8.dp)) }
                 }
                 Column(
-                    modifier = Modifier.align(Alignment.CenterEnd).width(18.dp)
-                        .verticalScroll(rememberScrollState()),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .width(28.dp)
+                        .fillMaxHeight()
+                        .pointerInput(letters) {
+                            fun scrollToLetter(y: Float) {
+                                if (letters.isEmpty() || size.height <= 0) return
+                                val index = ((y / size.height) * letters.size)
+                                    .toInt()
+                                    .coerceIn(0, letters.lastIndex)
+                                val letter = letters[index]
+                                scope.launch {
+                                    listState.scrollToItem(letterPositions[letter] ?: 0)
+                                }
+                            }
+                            detectDragGestures(
+                                onDragStart = { offset -> scrollToLetter(offset.y) },
+                                onDrag = { change, _ ->
+                                    change.consume()
+                                    scrollToLetter(change.position.y)
+                                }
+                            )
+                        },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
                 ) {
                     letters.forEach { letter ->
                         Text(
                             letter,
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.clickable {
-                                scope.launch { listState.animateScrollToItem(letterPositions[letter] ?: 0) }
-                            }.padding(vertical = 1.dp)
+                            modifier = Modifier
+                                .clickable {
+                                    scope.launch { listState.animateScrollToItem(letterPositions[letter] ?: 0) }
+                                }
+                                .padding(vertical = 2.dp)
                         )
                     }
                 }
