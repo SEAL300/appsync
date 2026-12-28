@@ -70,7 +70,6 @@ fun AppSyncApp(vm: SyncViewModel = rememberAppViewModel()) {
     val scope = rememberCoroutineScope()
     val pagerState = rememberPagerState(pageCount = { 4 })
     val snackbar = remember { SnackbarHostState() }
-    var showQr by remember { mutableStateOf(false) }
     var installMismatch by remember { mutableStateOf<UiEvent.ConfirmInstallAnyway?>(null) }
 
     val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
@@ -91,11 +90,6 @@ fun AppSyncApp(vm: SyncViewModel = rememberAppViewModel()) {
                 runCatching { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
             }
         )
-    }
-
-    fun openQrDialog() {
-        if (vm.pairLink != null) showQr = true
-        else vm.toast("Turn on Wi-Fi or the hotspot, then tap QR")
     }
 
     fun scanQr() {
@@ -134,7 +128,6 @@ fun AppSyncApp(vm: SyncViewModel = rememberAppViewModel()) {
                 }
                 UiEvent.CloseApp -> context.findActivity()?.finishAndRemoveTask()
                 UiEvent.PickFolder -> folderPicker.launch(null)
-                UiEvent.ShowQr -> openQrDialog()
                 is UiEvent.ConfirmInstallAnyway -> installMismatch = event
             }
         }
@@ -153,7 +146,7 @@ fun AppSyncApp(vm: SyncViewModel = rememberAppViewModel()) {
             bottomBar = {
                 // Hide the app navigation while typing so the Updates search + tabs sit right above the keyboard.
                 if (!imeOpen) NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                    val updates = vm.visibleComparison?.actionableCount ?: 0
+                    val updates = vm.visibleComparison?.updatesCount ?: 0
                     NavItem(pagerState.currentPage == PAGE_HOME, "Home", Icons.Rounded.Home) {
                         scope.launch { pagerState.animateScrollToPage(PAGE_HOME) }
                     }
@@ -189,7 +182,6 @@ fun AppSyncApp(vm: SyncViewModel = rememberAppViewModel()) {
                     PAGE_HOME -> HomeScreen(
                         vm = vm,
                         onScanQr = ::scanQr,
-                        onShowQr = ::openQrDialog,
                         onOpenUpdates = { scope.launch { pagerState.animateScrollToPage(PAGE_UPDATES) } }
                     )
                     PAGE_UPDATES -> UpdatesScreen(vm, onGoHome = { scope.launch { pagerState.animateScrollToPage(PAGE_HOME) } })
@@ -200,11 +192,6 @@ fun AppSyncApp(vm: SyncViewModel = rememberAppViewModel()) {
         }
 
         if (!vm.onboardingDone) OnboardingDialog(vm, permissionActions)
-
-        if (showQr) {
-            val link = vm.pairLink
-            if (link == null) showQr = false else QrDialog(link, vm.pairCode) { showQr = false }
-        }
 
         installMismatch?.let { request ->
             AlertDialog(
@@ -245,55 +232,6 @@ private fun RowScope.NavItem(
     onClick: () -> Unit
 ) {
     NavigationBarItem(selected = selected, onClick = onClick, icon = { Icon(icon, null) }, label = { Text(label) })
-}
-
-@Composable
-private fun QrDialog(link: String, code: String, onDismiss: () -> Unit) {
-    val view = LocalView.current
-    DisposableEffect(view) {
-        val window = view.context.findActivity()?.window
-        val previous = (window?.attributes?.flags
-            ?: 0) and android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON != 0
-        window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        onDispose {
-            if (!previous) window?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        }
-    }
-    val qr by produceState<android.graphics.Bitmap?>(initialValue = null, link) {
-        value = kotlinx.coroutines.withContext(Dispatchers.Default) { NetUtils.generateQr(link, 600) }
-    }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surface,
-        title = { Text("Scan to connect") },
-        text = {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Surface(color = androidx.compose.ui.graphics.Color.White, shape = RoundedCornerShape(12.dp)) {
-                    Box(Modifier.padding(12.dp).size(230.dp), contentAlignment = Alignment.Center) {
-                        if (qr != null) Image(qr!!.asImageBitmap(), "Pairing QR code", Modifier.fillMaxSize())
-                        else CircularProgressIndicator()
-                    }
-                }
-                Text(
-                    code.chunked(3).joinToString(" "),
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 26.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    "On the other phone open AppSync and tap Scan QR. It fills in the address and pair code for you.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        },
-        confirmButton = { Button(onClick = onDismiss) { Text("Done") } },
-        properties = DialogProperties(usePlatformDefaultWidth = true)
-    )
 }
 
 private fun launchShare(context: Context, uris: List<Uri>) {
