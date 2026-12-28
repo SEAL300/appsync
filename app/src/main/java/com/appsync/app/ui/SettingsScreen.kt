@@ -12,7 +12,7 @@ import kotlin.math.PI
 
 import java.util.Locale
 
-androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.IntSize
 
 import androidx.compose.ui.input.pointer.pointerInput
 
