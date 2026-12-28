@@ -465,9 +465,12 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun changeAccentColor(color: String) {
-        if (color !in setOf("cyan", "purple", "green", "orange", "pink", "red", "yellow", "indigo", "mint", "coral")) return
-        accentColor = color
-        prefs.edit().putString("accent_color", color).apply()
+        val normalized = color.uppercase()
+        val legacyPresets = setOf("CYAN", "PURPLE", "GREEN", "ORANGE", "PINK", "RED", "YELLOW", "INDIGO", "MINT", "CORAL")
+        val validCustom = normalized.matches(Regex("^#[0-9A-F]{6}$"))
+        if (normalized !in legacyPresets && !validCustom) return
+        accentColor = if (validCustom) normalized else normalized.lowercase()
+        prefs.edit().putString("accent_color", accentColor).apply()
     }
 
     fun selectConnectionMode(mode: ConnectionMode) {
