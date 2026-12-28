@@ -102,6 +102,18 @@ object PeerClient {
         }
     }
 
+    /** Sends this device's pairing details over the peer's authenticated connection. */
+    fun advertisePeer(baseUrl: String, peerCode: String, localAddress: String, localPairCode: String): Result<Unit> = runCatching {
+        val conn = open("$baseUrl/pair", peerCode, method = "POST")
+        try {
+            conn.setRequestProperty("X-AppSync-Peer-Address", localAddress)
+            conn.setRequestProperty("X-AppSync-Peer-Code", localPairCode)
+            checkStatus(conn)
+        } finally {
+            conn.disconnect()
+        }
+    }
+
     fun download(baseUrl: String, code: String, remote: RemoteAppInfo, dest: File, job: Job?, onBytes: (Long) -> Unit) {
         val part = File(dest.parentFile, dest.name + ".part")
         val conn = open("$baseUrl/download/${Uri.encode(remote.packageName)}", code)

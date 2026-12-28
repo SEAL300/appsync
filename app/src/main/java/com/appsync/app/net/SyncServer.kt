@@ -49,7 +49,8 @@ class SyncServer(
     private val bindAddressProvider: () -> String? = { null },
     private val validateUpload: (File, String, String, Boolean, Long) -> Boolean = { _, _, _, _, _ -> true },
     private val onTransferClosed: (String) -> Unit = {},
-    private val autoSyncProvider: () -> Boolean = { false }
+    private val autoSyncProvider: () -> Boolean = { false },
+    private val onPeerPairing: (String, String) -> Unit = { _, _ -> }
 ) {
     private val running = AtomicBoolean(false)
     private val clients: MutableSet<Socket> = Collections.newSetFromMap(ConcurrentHashMap<Socket, Boolean>())
@@ -163,6 +164,7 @@ class SyncServer(
             )
             !isAuthorized(req, clientIp) -> respond(out, 401, "text/plain; charset=utf-8", "Wrong pair code")
             req.method == "GET" && path == "/apps" -> serveAppList(out)
+            req.method == "POST" && path == "/pair" -> receivePeerPairing(req, out)
             req.method == "GET" && path.startsWith("/download/") -> serveDownload(path.removePrefix("/download/"), out, socket)
             req.method == "PUT" && path.startsWith("/upload/") -> receiveUpload(path.removePrefix("/upload/"), req, input, out, socket)
             else -> respond(out, 404, "text/plain; charset=utf-8", "Not found")
@@ -224,6 +226,18 @@ for(const app of data.apps){const li=document.createElement('li'),label=document
 async function download(app){status.textContent='Preparing '+app.appName+'…';try{const r=await fetch('/download/'+encodeURIComponent(app.packageName),{headers:{'X-AppSync-Token':token}});if(!r.ok)throw new Error('Download failed: '+r.status);const blob=await r.blob(),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=app.packageName+(app.isSplitApk?'.zip':'.apk');a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);status.textContent='Download started: '+app.appName;}catch(err){status.textContent=err.message}}
 </script></body></html>"""
         respond(out, 200, "text/html; charset=utf-8", html)
+    }
+
+    private fun receivePeerPairing(req: Request, out: OutputStream) {
+        val address = req.headers["x-appsync-peer-address"].orEmpty().trim()
+        val code = req.headers["x-appsync-peer-code"].orEmpty().trim()
+        val validAddress = address.matches(Regex("(https?://)?[A-Za-z0-9.:-]{3,80}"))
+        if (!validAddress || !code.matches(Regex("[0-9]{8}"))) {
+            respond(out, 400, "text/plain; charset=utf-8", "Invalid peer pairing details")
+            return
+        }
+        onPeerPairing(address, code)
+        respond(out, 200, "text/plain; charset=utf-8", "Pairing details accepted")
     }
 
     private fun serveAppList(out: OutputStream) {

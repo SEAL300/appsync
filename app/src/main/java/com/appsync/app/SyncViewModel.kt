@@ -256,6 +256,11 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
         tokenProvider = { pairCode },
         appsProvider = { appsSnapshot },
         autoSyncProvider = { autoSyncOnConnect },
+        onPeerPairing = { address, code ->
+            viewModelScope.launch(Dispatchers.Main.immediate) {
+                fetchPeer(address, code, announce = false, advertiseBack = false, allowRemoteAutoSync = false)
+            }
+        },
         receiveDirProvider = { receiveDir() },
         onProgress = ::putTransfer,
         onFileReceived = { file ->
@@ -718,11 +723,12 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
         autoSyncOnConnect = enabled
         prefs.edit().putBoolean("auto_sync_on_connect", enabled).apply()
         if (enabled) {
-            if (!serverRunning) startServer(showQr = false)
+            if (!serverRunning) startServer(showQr = true)
+            else _events.tryEmit(UiEvent.ShowQr)
             if (connectedBase != null) {
                 startConnectAndSync()
             } else {
-                toast("Sharing enabled. Connect to another device to sync updated apps automatically.")
+                toast("Sharing enabled. Scan this QR code from the other phone to pair and sync user-app updates.")
             }
         } else {
             toast("Automatic app sync disabled")
@@ -762,12 +768,14 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
                 val signatureBlocked = current.signatureMismatch
                 val toSend = current.newerHere.filter { item ->
                     val remote = remoteMap[item.packageName]
-                    remote != null && item.versionCode > remote.versionCode &&
+                    !item.isSystemApp && remote != null && !remote.isSystemApp &&
+                        item.versionCode > remote.versionCode &&
                         item.packageName !in signatureBlocked
                 }
                 val toReceive = current.newerThere.filter { remote ->
                     val local = localMap[remote.packageName]
-                    local != null && remote.versionCode > local.versionCode &&
+                    !remote.isSystemApp && local != null && !local.isSystemApp &&
+                        remote.versionCode > local.versionCode &&
                         remote.packageName !in signatureBlocked
                 }
                 if (toSend.isEmpty() && toReceive.isEmpty()) {
@@ -802,7 +810,13 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
         statusText = "Disconnected"
     }
 
-    private fun fetchPeer(base: String, code: String, announce: Boolean) {
+    private fun fetchPeer(
+        base: String,
+        code: String,
+        announce: Boolean,
+        advertiseBack: Boolean = true,
+        allowRemoteAutoSync: Boolean = true
+    ) {
         viewModelScope.launch {
             if (announce) {
                 peerState = PeerState.Connecting
@@ -816,11 +830,21 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
                 peerState = PeerState.Connected(name, list.size)
                 statusText = "Connected to $name"
                 recomputeComparison()
-                if (autoSyncOnConnect || remoteAutoSync) {
-                    // The device that opted into auto-sync can invite this peer to enable
-                    // its own sharing endpoint, then run the existing bidirectional sync.
-                    if (!serverRunning) startServer(showQr = false)
-                    if (serverRunning && !isConnectAndSyncRunning) startConnectAndSync()
+
+                // Make the connection bidirectional and exchange pairing details over
+                // the already authenticated connection.
+                if (!serverRunning) startServer(showQr = false)
+                if (advertiseBack && serverRunning) {
+                    val address = localNet?.let { "http://${it.ip}:${SyncConfig.PORT}" }
+                    if (address != null) {
+                        viewModelScope.launch(Dispatchers.IO) {
+                            PeerClient.advertisePeer(base, code, address, pairCode)
+                        }
+                    }
+                }
+
+                if (autoSyncOnConnect || (allowRemoteAutoSync && remoteAutoSync)) {
+                    if (!isConnectAndSyncRunning) startConnectAndSync()
                 }
             }.onFailure { e ->
                 if (announce) {

@@ -207,9 +207,11 @@ private fun TransferSummary(
         }
         if (transfers.isEmpty()) {
             Text(
-                "Saving, sending and receiving progress shows up here. Connect to another device below, then pick apps on the Apps tab.",
+                "Progress shows up here 😉",
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         } else {
             Row(verticalAlignment = Alignment.Bottom) {
