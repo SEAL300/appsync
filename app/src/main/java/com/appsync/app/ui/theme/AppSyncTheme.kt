@@ -86,7 +86,7 @@ fun AppSyncTheme(themeMode: AppThemeMode, accentColor: String = "cyan", content:
     val context = LocalContext.current
     val systemDark = isSystemInDarkTheme()
     val dark = when (themeMode) {
-        AppThemeMode.OLED, AppThemeMode.DARK -> true
+        AppThemeMode.OLED, AppThemeMode.DARK, AppThemeMode.CYBERPUNK, AppThemeMode.LIQUID_GLASS -> true
         AppThemeMode.LIGHT -> false
         AppThemeMode.SYSTEM -> systemDark
     }
@@ -95,13 +95,48 @@ fun AppSyncTheme(themeMode: AppThemeMode, accentColor: String = "cyan", content:
         "green" -> if (dark) Color(0xFF67D6A3) else Color(0xFF087A50)
         "orange" -> if (dark) Color(0xFFFFB86B) else Color(0xFF9A4D00)
         "pink" -> if (dark) Color(0xFFFF83B8) else Color(0xFFB51F65)
+        "red" -> if (dark) Color(0xFFFF6878) else Color(0xFFB3263D)
+        "yellow" -> if (dark) Color(0xFFFFD76A) else Color(0xFF8A6500)
+        "indigo" -> if (dark) Color(0xFF899BFF) else Color(0xFF4354B8)
+        "mint" -> if (dark) Color(0xFF63E2CC) else Color(0xFF087D70)
+        "coral" -> if (dark) Color(0xFFFF8C78) else Color(0xFFB74432)
         else -> if (dark) Color(0xFF55C9F2) else Color(0xFF087FA8)
     }
+    val cyberpunkColors = darkColorScheme(
+        primary = Color(0xFFFF3EC8), onPrimary = Color(0xFF24001C),
+        primaryContainer = Color(0xFF57104C), onPrimaryContainer = Color(0xFFFFD7F5),
+        secondary = Color(0xFF35E7FF), onSecondary = Color(0xFF00252B),
+        secondaryContainer = Color(0xFF064653), onSecondaryContainer = Color(0xFFC7F8FF),
+        tertiary = Color(0xFFB78CFF), tertiaryContainer = Color(0xFF39245F),
+        onTertiaryContainer = Color(0xFFE9DFFF),
+        background = Color(0xFF090512), onBackground = Color(0xFFFFF1FC),
+        surface = Color(0xFF11091D), onSurface = Color(0xFFFFF1FC),
+        surfaceVariant = Color(0xFF1C102B), onSurfaceVariant = Color(0xFFE2CDEB),
+        outline = Color(0xFF69416F), outlineVariant = Color(0xFF3B2648),
+        surfaceTint = Color(0xFFFF3EC8)
+    )
+    // A cool, frosted-glass palette. Translucent surfaces let the underlying
+    // app background subtly show through while retaining high-contrast text.
+    val liquidGlassColors = darkColorScheme(
+        primary = Color(0xFF8EDCFF), onPrimary = Color(0xFF00263A),
+        primaryContainer = Color(0xFF24516A), onPrimaryContainer = Color(0xFFD9F4FF),
+        secondary = Color(0xFFC0D8FF), onSecondary = Color(0xFF172C48),
+        secondaryContainer = Color(0xFF344B68), onSecondaryContainer = Color(0xFFE0EBFF),
+        tertiary = Color(0xFFB9C8FF), tertiaryContainer = Color(0xFF3A456B),
+        onTertiaryContainer = Color(0xFFE2E7FF),
+        background = Color(0xFF101B2B), onBackground = Color(0xFFF2F8FF),
+        surface = Color(0xCC26384D), onSurface = Color(0xFFF2F8FF),
+        surfaceVariant = Color(0xB3334B63), onSurfaceVariant = Color(0xFFD0E0F0),
+        outline = Color(0x997FA0BC), outlineVariant = Color(0x665E7891),
+        surfaceTint = Color(0xFF8EDCFF)
+    )
     val baseColors = when (themeMode) {
         AppThemeMode.OLED -> AppSyncOledColors
         AppThemeMode.DARK -> AppSyncDarkColors
         AppThemeMode.LIGHT -> LightColors
         AppThemeMode.SYSTEM -> if (dark) AppSyncDarkColors else LightColors
+        AppThemeMode.CYBERPUNK -> cyberpunkColors
+        AppThemeMode.LIQUID_GLASS -> liquidGlassColors
     }
     val colors = baseColors.copy(primary = accent, surfaceTint = accent, onPrimary = if (dark) Color(0xFF001F2B) else Color.White)
     val view = LocalView.current

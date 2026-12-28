@@ -167,3 +167,10 @@ The Settings screen on `main` includes:
 - Fetch the current file SHA before updating an existing GitHub file.
 - Never commit credentials, signing material, tokens, or private user data.
 - Update this file, `CHANGELOG.md`, and `PLAN.md` when project status or architecture materially changes.
+
+
+## Appearance follow-up (2026-12-29)
+- Apps and Updates page titles explicitly use `MaterialTheme.colorScheme.onBackground`, matching Home and Settings in Dark/OLED themes.
+- Accent selection supports all ten visible swatches: cyan, purple, green, orange, pink, red, yellow, indigo, mint, and coral. Theme mapping now defines colors for all ten.
+- Appearance mode order retains OLED, Dark, Light, System first, then Cyberpunk and Liquid Glass.
+- Cyberpunk uses a deep violet-black palette with neon magenta, cyan, and violet roles. Liquid Glass uses cool blue frosted-glass colors, translucent surfaces, and high-contrast text.

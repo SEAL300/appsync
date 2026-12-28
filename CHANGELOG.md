@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Appearance fixes (2026-12-29)
+- Made Apps and Updates page headings explicitly follow the active theme's on-background text color.
+- Fixed the five additional accent swatches so red, yellow, indigo, mint, and coral now map to actual theme primary colors when selected.
+- Added Cyberpunk and Liquid Glass appearance modes after OLED, Dark, Light, and System.
+- Cyberpunk uses a violet-black base and neon magenta/cyan/violet accents. Liquid Glass uses a cool frosted blue palette with translucent surfaces and readable foreground colors.
+
 ## Unreleased — Performance and scan efficiency (2026-12-28)
 - Removed unused transfer-progress subscriptions from Apps and Updates so frequent progress events no longer trigger pointless screen recompositions.
 - Memoized the Apps blacklist filter and the Updates search/comparison result lists to avoid rebuilding them on unrelated state changes.
