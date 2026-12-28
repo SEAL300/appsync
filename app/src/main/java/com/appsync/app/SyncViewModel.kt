@@ -101,6 +101,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
 
     // ---------------------------------------------------------------- settings
     var themeMode by mutableStateOf(readEnum("theme_mode", AppThemeMode.SYSTEM)); private set
+    var uiStyle by mutableStateOf(readEnum("ui_style", com.appsync.app.model.AppUiStyle.MATERIAL)); private set
     var accentColor by mutableStateOf(prefs.getString("accent_color", "cyan") ?: "cyan"); private set
     var connectionMode by mutableStateOf(readEnum("connection_mode", ConnectionMode.HOTSPOT)); private set
     var localNetworkOnly by mutableStateOf(prefs.getBoolean("same_wifi_only", true)); private set
@@ -462,6 +463,11 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
     fun setTheme(mode: AppThemeMode) {
         themeMode = mode
         prefs.edit().putString("theme_mode", mode.name).apply()
+    }
+
+    fun setUiStyle(style: com.appsync.app.model.AppUiStyle) {
+        uiStyle = style
+        prefs.edit().putString("ui_style", style.name).apply()
     }
 
     fun changeAccentColor(color: String) {
