@@ -1,5 +1,39 @@
 package com.appsync.app.ui
 
+import kotlin.math.sin
+
+import kotlin.math.min
+
+import kotlin.math.cos
+
+import kotlin.math.atan2
+
+import kotlin.math.PI
+
+import java.util.Locale
+
+androidx.compose.ui.unit.IntSize
+
+import androidx.compose.ui.input.pointer.pointerInput
+
+import androidx.compose.ui.graphics.toArgb
+
+import androidx.compose.ui.graphics.asImageBitmap
+
+import androidx.compose.ui.geometry.Offset
+
+import androidx.compose.ui.draw.clip
+
+import androidx.compose.foundation.gestures.detectTapGestures
+
+import androidx.compose.foundation.gestures.detectDragGestures
+
+import androidx.compose.foundation.Canvas
+
+import android.graphics.Color as AndroidColor
+
+import android.graphics.Bitmap
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -81,47 +115,43 @@ private fun SettingsList(vm: SyncViewModel, actions: PermissionActions, modifier
                     "purple" to Color(0xFFB56AE8),
                     "green" to Color(0xFF63C58B),
                     "orange" to Color(0xFFFFA45B),
-                    "pink" to Color(0xFFF27DB5),
-                    "red" to Color(0xFFFF5C67),
-                    "yellow" to Color(0xFFFFD45C),
-                    "indigo" to Color(0xFF7188FF),
-                    "mint" to Color(0xFF55DCC4),
-                    "coral" to Color(0xFFFF806B)
+                    "pink" to Color(0xFFF27DB5)
                 )
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    accents.chunked(5).forEach { rowAccents ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    accents.forEach { (key, swatch) ->
+                        val selected = vm.accentColor == key
+                        Surface(
+                            onClick = { vm.changeAccentColor(key) },
+                            shape = CircleShape,
+                            color = swatch,
+                            border = BorderStroke(
+                                if (selected) 3.dp else 1.dp,
+                                if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+                            ),
+                            modifier = Modifier.size(38.dp)
                         ) {
-                            rowAccents.forEach { (key, swatch) ->
-                                val selected = vm.accentColor == key
-                                Surface(
-                                    onClick = { vm.changeAccentColor(key) },
-                                    shape = CircleShape,
-                                    color = swatch,
-                                    border = BorderStroke(
-                                        if (selected) 3.dp else 1.dp,
-                                        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-                                    ),
-                                    modifier = Modifier.size(36.dp)
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        if (selected) {
-                                            Icon(
-                                                Icons.Rounded.Check,
-                                                contentDescription = "$key selected",
-                                                tint = Color.Black,
-                                                modifier = Modifier.size(18.dp)
-                                            )
-                                        }
-                                    }
+                            Box(contentAlignment = Alignment.Center) {
+                                if (selected) {
+                                    Icon(
+                                        Icons.Rounded.Check,
+                                        contentDescription = "$key selected",
+                                        tint = Color.Black,
+                                        modifier = Modifier.size(18.dp)
+                                    )
                                 }
                             }
                         }
                     }
                 }
+                Text("Custom accent", style = MaterialTheme.typography.labelLarge)
+                AccentColorPicker(
+                    accentPreference = vm.accentColor,
+                    onColorChange = { vm.changeAccentColor(it.toAccentHex()) }
+                )
             }
         }
 
@@ -396,3 +426,144 @@ private fun SwitchRow(title: String, description: String, checked: Boolean, onCh
         Switch(checked = checked, onCheckedChange = onChange)
     }
 }
+
+
+@Composable
+private fun AccentColorPicker(
+    accentPreference: String,
+    onColorChange: (Color) -> Unit
+) {
+    var selectedColor by remember(accentPreference) {
+        mutableStateOf(accentPreference.toAccentColor())
+    }
+    val currentChange by rememberUpdatedState(onColorChange)
+    val wheelBitmap = remember { createAccentWheelBitmap() }
+    val hsv = remember(selectedColor) {
+        FloatArray(3).also { AndroidColor.colorToHSV(selectedColor.toArgb(), it) }
+    }
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Canvas(
+            modifier = Modifier
+                .size(232.dp)
+                .clip(CircleShape)
+                .pointerInput(Unit) {
+                    detectTapGestures { position ->
+                        colorAtAccentWheel(position, size.width, size.height)?.let { color ->
+                            selectedColor = color
+                            currentChange(color)
+                        }
+                    }
+                }
+                .pointerInput(Unit) {
+                    detectDragGestures { change, _ ->
+                        change.consume()
+                        colorAtAccentWheel(change.position, size.width, size.height)?.let { color ->
+                            selectedColor = color
+                            currentChange(color)
+                        }
+                    }
+                }
+        ) {
+            drawImage(
+                image = wheelBitmap,
+                dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt())
+            )
+            val center = Offset(size.width / 2f, size.height / 2f)
+            val radius = size.minDimension / 2f - 1.dp.toPx()
+            val angle = hsv[0] * (PI.toFloat() / 180f)
+            val marker = Offset(
+                center.x + cos(angle) * hsv[1] * radius,
+                center.y + sin(angle) * hsv[1] * radius
+            )
+            drawCircle(Color.Black.copy(alpha = 0.55f), radius = 14.dp.toPx(), center = marker)
+            drawCircle(Color.White, radius = 11.dp.toPx(), center = marker)
+            drawCircle(selectedColor, radius = 8.dp.toPx(), center = marker)
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            Surface(
+                color = selectedColor,
+                shape = RoundedCornerShape(8.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                modifier = Modifier.size(34.dp)
+            ) {}
+            Spacer(Modifier.width(10.dp))
+            Text(
+                selectedColor.toAccentHex(),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+        Text(
+            "Touch or drag around the wheel to choose a color.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+private fun createAccentWheelBitmap(): androidx.compose.ui.graphics.ImageBitmap {
+    val diameter = 420
+    val center = (diameter - 1) / 2f
+    val radius = center
+    val pixels = IntArray(diameter * diameter)
+    for (y in 0 until diameter) {
+        for (x in 0 until diameter) {
+            val dx = x - center
+            val dy = y - center
+            val distance = kotlin.math.sqrt(dx * dx + dy * dy)
+            val index = y * diameter + x
+            if (distance <= radius) {
+                val hue = ((Math.toDegrees(atan2(dy.toDouble(), dx.toDouble())) + 360.0) % 360.0).toFloat()
+                val saturation = (distance / radius).coerceIn(0f, 1f)
+                pixels[index] = AndroidColor.HSVToColor(255, floatArrayOf(hue, saturation, 1f))
+            } else {
+                pixels[index] = AndroidColor.TRANSPARENT
+            }
+        }
+    }
+    return Bitmap.createBitmap(diameter, diameter, Bitmap.Config.ARGB_8888).apply {
+        setPixels(pixels, 0, diameter, 0, 0, diameter, diameter)
+    }.asImageBitmap()
+}
+
+private fun colorAtAccentWheel(position: Offset, width: Int, height: Int): Color? {
+    val radius = min(width, height) / 2f
+    val dx = position.x - width / 2f
+    val dy = position.y - height / 2f
+    val distance = kotlin.math.sqrt(dx * dx + dy * dy)
+    if (distance > radius) return null
+    val hue = ((Math.toDegrees(atan2(dy.toDouble(), dx.toDouble())) + 360.0) % 360.0).toFloat()
+    val saturation = (distance / radius).coerceIn(0f, 1f)
+    return Color(AndroidColor.HSVToColor(255, floatArrayOf(hue, saturation, 1f)))
+}
+
+private fun String.toAccentColor(): Color {
+    if (startsWith("#")) {
+        runCatching { return Color(AndroidColor.parseColor(this)) }
+    }
+    return when (lowercase()) {
+        "purple" -> Color(0xFFB56AE8)
+        "green" -> Color(0xFF63C58B)
+        "orange" -> Color(0xFFFFA45B)
+        "pink" -> Color(0xFFF27DB5)
+        "red" -> Color(0xFFFF5C67)
+        "yellow" -> Color(0xFFFFD45C)
+        "indigo" -> Color(0xFF7188FF)
+        "mint" -> Color(0xFF55DCC4)
+        "coral" -> Color(0xFFFF806B)
+        else -> Color(0xFF55C9EA)
+    }
+}
+
+private fun Color.toAccentHex(): String =
+    String.format(Locale.US, "#%06X", toArgb() and 0x00FFFFFF)
