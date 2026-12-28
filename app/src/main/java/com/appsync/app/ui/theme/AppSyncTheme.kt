@@ -3,18 +3,31 @@ package com.appsync.app.ui.theme
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.graphics.Color as AndroidColor
 import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.core.view.WindowCompat
 import com.appsync.app.model.AppThemeMode
+import androidx.compose.ui.unit.dp
+
+val LocalAppThemeMode = staticCompositionLocalOf { AppThemeMode.SYSTEM }
 
 private val AppSyncDarkColors = darkColorScheme(
     primary = Color(0xFF55C9F2),
@@ -49,14 +62,14 @@ private val AppSyncOledColors = AppSyncDarkColors.copy(
     onBackground = Color(0xFFF1F4FA),
     surface = Color.Black,
     onSurface = Color(0xFFF1F4FA),
-    surfaceVariant = Color.Black,
+    surfaceVariant = Color(0xFF080B12),
     surfaceContainerLowest = Color.Black,
-    surfaceContainerLow = Color.Black,
-    surfaceContainer = Color.Black,
-    surfaceContainerHigh = Color.Black,
-    surfaceContainerHighest = Color.Black,
-    outline = Color(0xFF46566E),
-    outlineVariant = Color(0xFF344258)
+    surfaceContainerLow = Color(0xFF020308),
+    surfaceContainer = Color(0xFF05070D),
+    surfaceContainerHigh = Color(0xFF090D16),
+    surfaceContainerHighest = Color(0xFF101725),
+    outline = Color(0xFF29374A),
+    outlineVariant = Color(0xFF1B2636)
 )
 
 private val LightColors = lightColorScheme(
@@ -81,16 +94,71 @@ private val LightColors = lightColorScheme(
     outlineVariant = Color(0xFFDCE3ED)
 )
 
+private val CyberpunkColors = darkColorScheme(
+    primary = Color(0xFF39E7F0),
+    onPrimary = Color(0xFF00191D),
+    primaryContainer = Color(0xFF0A3B42),
+    onPrimaryContainer = Color(0xFFC8FBFF),
+    secondary = Color(0xFFFF4B91),
+    onSecondary = Color(0xFF2B0012),
+    secondaryContainer = Color(0xFF4A1731),
+    onSecondaryContainer = Color(0xFFFFD8E8),
+    tertiary = Color(0xFFFF625E),
+    tertiaryContainer = Color(0xFF4B171E),
+    onTertiaryContainer = Color(0xFFFFDAD8),
+    background = Color(0xFF02090C),
+    onBackground = Color(0xFF8EF8FC),
+    surface = Color(0xFF06171C),
+    onSurface = Color(0xFFE9FEFF),
+    surfaceVariant = Color(0xE20A252B),
+    onSurfaceVariant = Color(0xFFB0D5D9),
+    surfaceTint = Color(0xFF39E7F0),
+    surfaceContainerLowest = Color(0xFF02090C),
+    surfaceContainerLow = Color(0xFF061318),
+    surfaceContainer = Color(0xFF081C22),
+    surfaceContainerHigh = Color(0xFF0B252C),
+    surfaceContainerHighest = Color(0xFF103039),
+    outline = Color(0xFF278B94),
+    outlineVariant = Color(0xFF164B53)
+)
+
+private val LiquidGlassColors = darkColorScheme(
+    primary = Color(0xFFB8EAFF),
+    onPrimary = Color(0xFF082C40),
+    primaryContainer = Color(0xFF47758C),
+    onPrimaryContainer = Color(0xFFE5F8FF),
+    secondary = Color(0xFFD3E2FF),
+    onSecondary = Color(0xFF1A304B),
+    secondaryContainer = Color(0xFF536B86),
+    onSecondaryContainer = Color(0xFFEAF1FF),
+    tertiary = Color(0xFFF1D2ED),
+    tertiaryContainer = Color(0xFF70566F),
+    onTertiaryContainer = Color(0xFFFFE7FA),
+    background = Color(0xFF7893A2),
+    onBackground = Color(0xFFF7FBFF),
+    surface = Color(0xA8325065),
+    onSurface = Color(0xFFF7FBFF),
+    surfaceVariant = Color(0x9B496A80),
+    onSurfaceVariant = Color(0xFFE0EDF5),
+    surfaceTint = Color(0xFFB8EAFF),
+    surfaceContainerLowest = Color(0x55334D60),
+    surfaceContainerLow = Color(0x773B5A70),
+    surfaceContainer = Color(0x8846657A),
+    surfaceContainerHigh = Color(0x99516F83),
+    surfaceContainerHighest = Color(0xAA5C7B8E),
+    outline = Color(0xBFFFFFFF),
+    outlineVariant = Color(0x77FFFFFF)
+)
+
 @Composable
 fun AppSyncTheme(themeMode: AppThemeMode, accentColor: String = "cyan", content: @Composable () -> Unit) {
-    val context = LocalContext.current
-    val systemDark = isSystemInDarkTheme()
+    val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
     val dark = when (themeMode) {
         AppThemeMode.OLED, AppThemeMode.DARK, AppThemeMode.CYBERPUNK, AppThemeMode.LIQUID_GLASS -> true
         AppThemeMode.LIGHT -> false
         AppThemeMode.SYSTEM -> systemDark
     }
-    val accent = when (accentColor) {
+    val legacyAccent = when (accentColor) {
         "purple" -> if (dark) Color(0xFFB77BFF) else Color(0xFF7541B5)
         "green" -> if (dark) Color(0xFF67D6A3) else Color(0xFF087A50)
         "orange" -> if (dark) Color(0xFFFFB86B) else Color(0xFF9A4D00)
@@ -102,59 +170,130 @@ fun AppSyncTheme(themeMode: AppThemeMode, accentColor: String = "cyan", content:
         "coral" -> if (dark) Color(0xFFFF8C78) else Color(0xFFB74432)
         else -> if (dark) Color(0xFF55C9F2) else Color(0xFF087FA8)
     }
-    val cyberpunkColors = darkColorScheme(
-        primary = Color(0xFFFF3EC8), onPrimary = Color(0xFF24001C),
-        primaryContainer = Color(0xFF57104C), onPrimaryContainer = Color(0xFFFFD7F5),
-        secondary = Color(0xFF35E7FF), onSecondary = Color(0xFF00252B),
-        secondaryContainer = Color(0xFF064653), onSecondaryContainer = Color(0xFFC7F8FF),
-        tertiary = Color(0xFFB78CFF), tertiaryContainer = Color(0xFF39245F),
-        onTertiaryContainer = Color(0xFFE9DFFF),
-        background = Color(0xFF090512), onBackground = Color(0xFFFFF1FC),
-        surface = Color(0xFF11091D), onSurface = Color(0xFFFFF1FC),
-        surfaceVariant = Color(0xFF1C102B), onSurfaceVariant = Color(0xFFE2CDEB),
-        outline = Color(0xFF69416F), outlineVariant = Color(0xFF3B2648),
-        surfaceTint = Color(0xFFFF3EC8)
-    )
-    // A cool, frosted-glass palette. Translucent surfaces let the underlying
-    // app background subtly show through while retaining high-contrast text.
-    val liquidGlassColors = darkColorScheme(
-        primary = Color(0xFF8EDCFF), onPrimary = Color(0xFF00263A),
-        primaryContainer = Color(0xFF24516A), onPrimaryContainer = Color(0xFFD9F4FF),
-        secondary = Color(0xFFC0D8FF), onSecondary = Color(0xFF172C48),
-        secondaryContainer = Color(0xFF344B68), onSecondaryContainer = Color(0xFFE0EBFF),
-        tertiary = Color(0xFFB9C8FF), tertiaryContainer = Color(0xFF3A456B),
-        onTertiaryContainer = Color(0xFFE2E7FF),
-        background = Color(0xFF101B2B), onBackground = Color(0xFFF2F8FF),
-        surface = Color(0xCC26384D), onSurface = Color(0xFFF2F8FF),
-        surfaceVariant = Color(0xB3334B63), onSurfaceVariant = Color(0xFFD0E0F0),
-        outline = Color(0x997FA0BC), outlineVariant = Color(0x665E7891),
-        surfaceTint = Color(0xFF8EDCFF)
-    )
+    val accent = if (accentColor.startsWith("#")) {
+        runCatching { Color(AndroidColor.parseColor(accentColor)) }.getOrDefault(legacyAccent)
+    } else legacyAccent
+
     val baseColors = when (themeMode) {
         AppThemeMode.OLED -> AppSyncOledColors
         AppThemeMode.DARK -> AppSyncDarkColors
         AppThemeMode.LIGHT -> LightColors
         AppThemeMode.SYSTEM -> if (dark) AppSyncDarkColors else LightColors
-        AppThemeMode.CYBERPUNK -> cyberpunkColors
-        AppThemeMode.LIQUID_GLASS -> liquidGlassColors
+        AppThemeMode.CYBERPUNK -> CyberpunkColors
+        AppThemeMode.LIQUID_GLASS -> LiquidGlassColors
     }
-    val colors = baseColors.copy(primary = accent, surfaceTint = accent, onPrimary = if (dark) Color(0xFF001F2B) else Color.White)
-    val view = LocalView.current
+    val colors = baseColors.copy(
+        primary = accent,
+        surfaceTint = accent,
+        onPrimary = if (accent.luminance() > 0.58f) Color(0xFF08212B) else Color.White
+    )
+    val view = androidx.compose.ui.platform.LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
             val window = view.context.findActivity()?.window ?: return@SideEffect
             val controller = WindowCompat.getInsetsController(window, view)
             controller.isAppearanceLightStatusBars = !dark
             controller.isAppearanceLightNavigationBars = !dark
-            window.statusBarColor = android.graphics.Color.TRANSPARENT
-            window.navigationBarColor = android.graphics.Color.TRANSPARENT
+            window.statusBarColor = AndroidColor.TRANSPARENT
+            window.navigationBarColor = AndroidColor.TRANSPARENT
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 window.isStatusBarContrastEnforced = false
                 window.isNavigationBarContrastEnforced = false
             }
         }
     }
-    MaterialTheme(colorScheme = colors, content = content)
+    MaterialTheme(colorScheme = colors) {
+        CompositionLocalProvider(LocalAppThemeMode provides themeMode) {
+            Box(Modifier.fillMaxSize()) {
+                AppSyncBackdrop(themeMode, systemDark)
+                content()
+            }
+        }
+    }
+}
+
+@Composable
+private fun AppSyncBackdrop(themeMode: AppThemeMode, systemDark: Boolean) {
+    when (themeMode) {
+        AppThemeMode.OLED -> Box(Modifier.fillMaxSize().background(Color.Black))
+        AppThemeMode.DARK -> Canvas(Modifier.fillMaxSize()) {
+            drawRect(
+                Brush.radialGradient(
+                    colors = listOf(Color(0xFF142A42), Color(0xFF0A1728), Color(0xFF070B14)),
+                    center = Offset(size.width * 0.48f, size.height * 0.16f),
+                    radius = size.maxDimension * 0.95f
+                )
+            )
+        }
+        AppThemeMode.LIGHT -> Box(
+            Modifier.fillMaxSize().background(
+                Brush.verticalGradient(listOf(Color(0xFFF9FBFF), Color(0xFFE7EEF7)))
+            )
+        )
+        AppThemeMode.SYSTEM -> {
+            if (systemDark) {
+                Canvas(Modifier.fillMaxSize()) {
+                    drawRect(Brush.radialGradient(
+                        listOf(Color(0xFF142A42), Color(0xFF0A1728), Color(0xFF070B14)),
+                        center = Offset(size.width * 0.48f, size.height * 0.16f),
+                        radius = size.maxDimension * 0.95f
+                    ))
+                }
+            } else {
+                Box(Modifier.fillMaxSize().background(
+                    Brush.verticalGradient(listOf(Color(0xFFF9FBFF), Color(0xFFE7EEF7)))
+                ))
+            }
+        }
+        AppThemeMode.CYBERPUNK -> Canvas(Modifier.fillMaxSize()) {
+            drawRect(Color(0xFF02090C))
+            drawCircle(
+                Brush.radialGradient(listOf(Color(0x3334E8F1), Color.Transparent), Offset(0f, 0f), size.maxDimension * 0.9f),
+                radius = size.maxDimension * 0.9f,
+                center = Offset(0f, 0f)
+            )
+            drawCircle(
+                Brush.radialGradient(listOf(Color(0x22FF3F83), Color.Transparent), Offset(size.width, size.height), size.maxDimension * 0.7f),
+                radius = size.maxDimension * 0.7f,
+                center = Offset(size.width, size.height)
+            )
+            val grid = 38.dp.toPx()
+            var x = 0f
+            while (x < size.width) {
+                drawLine(Color(0x1038DDE7), Offset(x, 0f), Offset(x, size.height), 1.dp.toPx())
+                x += grid
+            }
+            var y = 0f
+            while (y < size.height) {
+                drawLine(Color(0x1038DDE7), Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
+                y += grid
+            }
+        }
+        AppThemeMode.LIQUID_GLASS -> Canvas(Modifier.fillMaxSize()) {
+            drawRect(
+                Brush.linearGradient(
+                    listOf(Color(0xFFB9CDD5), Color(0xFF7796A7), Color(0xFF526F83), Color(0xFFA7B9BD)),
+                    start = Offset.Zero,
+                    end = Offset(size.width, size.height)
+                )
+            )
+            drawCircle(
+                Brush.radialGradient(listOf(Color(0xCCECF7FB), Color(0x448DAFBE), Color.Transparent), Offset(size.width * 0.12f, size.height * 0.17f), size.maxDimension * 0.66f),
+                radius = size.maxDimension * 0.66f,
+                center = Offset(size.width * 0.12f, size.height * 0.17f)
+            )
+            drawCircle(
+                Brush.radialGradient(listOf(Color(0x88758FA0), Color(0x2280A7B7), Color.Transparent), Offset(size.width * 0.9f, size.height * 0.58f), size.maxDimension * 0.72f),
+                radius = size.maxDimension * 0.72f,
+                center = Offset(size.width * 0.9f, size.height * 0.58f)
+            )
+            drawCircle(
+                Brush.radialGradient(listOf(Color(0x88DCE9ED), Color.Transparent), Offset(size.width * 0.25f, size.height * 0.92f), size.maxDimension * 0.55f),
+                radius = size.maxDimension * 0.55f,
+                center = Offset(size.width * 0.25f, size.height * 0.92f)
+            )
+        }
+    }
 }
 
 private fun Context.findActivity(): Activity? {
