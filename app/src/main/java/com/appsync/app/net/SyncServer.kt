@@ -48,7 +48,8 @@ class SyncServer(
     private val isCancelled: (String) -> Boolean = { false },
     private val bindAddressProvider: () -> String? = { null },
     private val validateUpload: (File, String, String, Boolean, Long) -> Boolean = { _, _, _, _, _ -> true },
-    private val onTransferClosed: (String) -> Unit = {}
+    private val onTransferClosed: (String) -> Unit = {},
+    private val autoSyncProvider: () -> Boolean = { false }
 ) {
     private val running = AtomicBoolean(false)
     private val clients: MutableSet<Socket> = Collections.newSetFromMap(ConcurrentHashMap<Socket, Boolean>())
@@ -240,7 +241,11 @@ async function download(app){status.textContent='Preparing '+app.appName+'…';t
                     .put("signature", app.signature)
             )
         }
-        val body = JSONObject().put("device", deviceName).put("apps", arr).toString()
+        val body = JSONObject()
+            .put("device", deviceName)
+            .put("apps", arr)
+            .put("autoSync", autoSyncProvider())
+            .toString()
         respond(out, 200, "application/json; charset=utf-8", body)
     }
 

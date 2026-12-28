@@ -255,6 +255,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
         deviceName = deviceName,
         tokenProvider = { pairCode },
         appsProvider = { appsSnapshot },
+        autoSyncProvider = { autoSyncOnConnect },
         receiveDirProvider = { receiveDir() },
         onProgress = ::putTransfer,
         onFileReceived = { file ->
@@ -748,7 +749,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
                     toast("Sync comparison failed: ${friendly(it)}")
                     return@launch
                 }
-                val (name, latestRemote) = result.getOrThrow()
+                val (name, latestRemote, _) = result.getOrThrow()
                 remoteApps = latestRemote
                 peerState = PeerState.Connected(name, latestRemote.size)
                 recomputeComparison()
@@ -808,15 +809,18 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
                 statusText = "Connecting…"
             }
             val result = withContext(Dispatchers.IO) { PeerClient.fetchApps(base, code) }
-            result.onSuccess { (name, list) ->
+            result.onSuccess { (name, list, remoteAutoSync) ->
                 connectedBase = base
                 connectedCode = code
                 remoteApps = list
                 peerState = PeerState.Connected(name, list.size)
                 statusText = "Connected to $name"
                 recomputeComparison()
-                if (autoSyncOnConnect && serverRunning) {
-                    startConnectAndSync()
+                if (autoSyncOnConnect || remoteAutoSync) {
+                    // The device that opted into auto-sync can invite this peer to enable
+                    // its own sharing endpoint, then run the existing bidirectional sync.
+                    if (!serverRunning) startServer(showQr = false)
+                    if (serverRunning && !isConnectAndSyncRunning) startConnectAndSync()
                 }
             }.onFailure { e ->
                 if (announce) {
