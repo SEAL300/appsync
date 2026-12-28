@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Pairing and auto-sync refinements
+- Reduced the idle Transfers message to one compact line.
+- Automatic synchronization now excludes system apps and opens the pairing QR code when enabled.
+- Added an authenticated pairing exchange so connected AppSync devices can share their address and pair code and establish the reverse connection automatically.
+
+
 ## Unreleased — Automatic sync and compact navigation
 - Made the Apps alphabet rail swipeable so users can scrub through letters and jump to matching app groups.
 - Added a Home-screen automatic updated-app sync control. It enables device sharing and starts the existing bidirectional newer-version sync automatically after a connection is established.
