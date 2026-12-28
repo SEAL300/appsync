@@ -130,7 +130,7 @@ fun AppSyncApp(vm: SyncViewModel = rememberAppViewModel()) {
     AppSyncTheme(vm.themeMode, vm.accentColor) {
         val imeOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
         Scaffold(
-            modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+            modifier = Modifier.fillMaxSize(),
             containerColor = Color.Transparent,
             snackbarHost = { SnackbarHost(snackbar) },
             bottomBar = {
