@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Advanced appearance styles and custom accents (2026-12-29)
+- Implemented full-screen Liquid Glass styling with a cool frosted backdrop, translucent cards, and bright glass-edge highlights.
+- Implemented Cyberpunk styling with a near-black technical grid, dark teal angular cards, and cyan/pink neon corner details.
+- Replaced the final five fixed accent swatches with an interactive hue/saturation color wheel while keeping the first five presets.
+- Persist custom accent selections as hex colors and continue recognizing previously saved preset names.
+
 ## Unreleased — Appearance fixes (2026-12-29)
 - Made Apps and Updates page headings explicitly follow the active theme's on-background text color.
 - Fixed the five additional accent swatches so red, yellow, indigo, mint, and coral now map to actual theme primary colors when selected.
