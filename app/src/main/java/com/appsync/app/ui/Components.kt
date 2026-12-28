@@ -27,7 +27,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.appsync.app.data.IconCache
 import com.appsync.app.model.AppThemeMode
+import com.appsync.app.model.AppUiStyle
 import com.appsync.app.ui.theme.LocalAppThemeMode
+import com.appsync.app.ui.theme.LocalAppUiStyle
 import com.appsync.app.model.TransferDirection
 import com.appsync.app.model.TransferProgress
 import com.appsync.app.model.TransferState
@@ -35,18 +37,21 @@ import com.appsync.app.util.formatSize
 
 @Composable
 fun SyncCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    val themeMode = LocalAppThemeMode.current
-    val cyberpunk = themeMode == AppThemeMode.CYBERPUNK
-    val glass = themeMode == AppThemeMode.LIQUID_GLASS
-    val cardShape = if (cyberpunk) CutCornerShape(16.dp) else RoundedCornerShape(if (glass) 26.dp else 22.dp)
+    val style = LocalAppUiStyle.current
+    val cyberpunk = style == AppUiStyle.CYBERPUNK
+    val glass = style == AppUiStyle.LIQUID_GLASS
+    val brutal = style == AppUiStyle.NEO_BRUTALISM
+    val neo = style == AppUiStyle.NEUMORPHISM
+    val cardShape = when { cyberpunk -> CutCornerShape(16.dp); brutal -> RoundedCornerShape(8.dp); glass -> RoundedCornerShape(26.dp); neo -> RoundedCornerShape(24.dp); else -> RoundedCornerShape(22.dp) }
     val cardColor = when {
         cyberpunk -> Color(0xE20A252B)
-        glass -> Color(0xA63F6075)
+        glass -> if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color(0xB81D3446) else Color(0xC7FFFFFF)
         else -> MaterialTheme.colorScheme.surfaceVariant
     }
     val borderColor = when {
         cyberpunk -> Color(0xBB39E7F0)
-        glass -> Color(0xBFFFFFFF)
+        glass -> Color(0xA6FFFFFF)
+        brutal -> Color.Black
         else -> MaterialTheme.colorScheme.outlineVariant
     }
     Surface(
@@ -54,7 +59,8 @@ fun SyncCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
         shape = cardShape,
         color = cardColor,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        border = BorderStroke(if (cyberpunk) 1.5.dp else 1.dp, borderColor)
+        border = BorderStroke(if (cyberpunk || brutal) 2.dp else 1.dp, borderColor),
+        shadowElevation = when { glass -> 12.dp; neo -> 8.dp; else -> 2.dp }
     ) {
         val decoration = when {
             cyberpunk -> Modifier.drawBehind {
@@ -66,6 +72,9 @@ fun SyncCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
                 drawLine(hot, Offset(corner + 8.dp.toPx(), 0f), Offset(corner + 54.dp.toPx(), 0f), stroke)
                 drawLine(neon, Offset(size.width - corner, size.height), Offset(size.width, size.height - corner), stroke)
                 drawLine(neon, Offset(size.width - corner - 54.dp.toPx(), size.height), Offset(size.width - corner - 8.dp.toPx(), size.height), stroke)
+            }
+            brutal -> Modifier.drawBehind {
+                drawLine(Color.Black, Offset(0f, size.height - 5.dp.toPx()), Offset(size.width, size.height - 5.dp.toPx()), 3.dp.toPx())
             }
             glass -> Modifier.drawBehind {
                 val inset = 20.dp.toPx()
@@ -172,9 +181,9 @@ fun TransferRow(
     canRetry: (String) -> Boolean
 ) {
     val colors = MaterialTheme.colorScheme
-    val themeMode = LocalAppThemeMode.current
-    val cyberpunk = themeMode == AppThemeMode.CYBERPUNK
-    val glass = themeMode == AppThemeMode.LIQUID_GLASS
+    val style = LocalAppUiStyle.current
+    val cyberpunk = style == AppUiStyle.CYBERPUNK
+    val glass = style == AppUiStyle.LIQUID_GLASS
     Surface(
         shape = if (cyberpunk) CutCornerShape(12.dp) else RoundedCornerShape(if (glass) 22.dp else 18.dp),
         color = when {
