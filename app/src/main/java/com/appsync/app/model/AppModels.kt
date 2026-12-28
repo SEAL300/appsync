@@ -15,6 +15,11 @@ enum class AppThemeMode(val label: String) {
     LIQUID_GLASS("Liquid Glass")
 }
 
+enum class AppUiStyle(val label: String) {
+    MATERIAL("Material"), NEUMORPHISM("Neumorphism"), CYBERPUNK("Cyberpunk"),
+    NEO_BRUTALISM("Neo-Brutalism"), LIQUID_GLASS("Liquid Glass")
+}
+
 enum class ConnectionMode(val label: String) {
     HOTSPOT("Hotspot"),
     WIFI_DIRECT("Wi-Fi Direct")
