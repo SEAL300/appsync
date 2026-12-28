@@ -45,6 +45,7 @@ Resume from the highest-priority unchecked item. Do not mark an item complete un
 ## Priority 4 — User experience and growth
 ### Home-screen integration and faster reconnection (UI branch)
 ### Beta UI follow-up (implemented; verification pending)
+- [ ] Visually verify Cyberpunk neon framing, Liquid Glass translucency, and manual accent-wheel selection/contrast on physical Android devices.
 - [ ] Verify the always-visible **Close after complete** control in the Transfers card and confirm the app closes only after all queued work and follow-up auto-install activity finish.
 - [ ] Verify **Sync updated apps** from Share this device: it must exchange only newer compatible versions, never downgrade, and receive/send in the correct direction on both devices.
 - [ ] Verify persistent app blacklisting: Send, Save, Share, and Blacklist actions; hidden apps stay out of Apps lists after restart; Restore hidden apps reverses the filter.
