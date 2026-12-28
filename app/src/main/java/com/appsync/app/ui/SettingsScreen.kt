@@ -63,7 +63,7 @@ private fun SettingsList(vm: SyncViewModel, actions: PermissionActions, modifier
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item { Text("Settings", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold) }
+        item { Text("Settings", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground) }
 
         item {
             SettingsSection("appearance", Icons.Rounded.Palette, "Appearance") {

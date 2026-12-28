@@ -10,8 +10,7 @@ enum class AppThemeMode(val label: String) {
     OLED("OLED"),
     DARK("Dark"),
     LIGHT("Light"),
-    SYSTEM("System"),
-    CYBERPUNK("Cyberpunk")
+    SYSTEM("System")
 }
 
 enum class ConnectionMode(val label: String) {

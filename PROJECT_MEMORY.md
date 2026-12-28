@@ -51,10 +51,10 @@ Last updated: 2026-12-28
 ## Core feature summary
 - **Local device sharing:** discover and pair nearby Android devices over Wi-Fi or a personal hotspot using QR codes, an 8-digit pairing code, a shared address, or manual connection details. Paired devices can exchange connection details and enable mutual sharing.
 - **App management:** scan installed user/system apps, search, sort, filter, inspect package/version/signature details, hide selected apps with a persistent blacklist, and compare app versions across devices.
-- **Updated-app sync:** compare both devices and transfer only newer user-app versions in the correct direction; exclude system apps and packages on the persistent hidden-app blacklist, avoid downgrades, and skip known signing-certificate mismatches.
+- **Updated-app sync:** compare both devices and transfer only newer user-app versions in the correct direction; exclude system apps, avoid downgrades, and skip known signing-certificate mismatches.
 - **Transfers and installs:** send and receive single APKs or split-APK packages; show per-transfer progress, speed, ETA, pause/resume, cancel, retry, and completion state; save/share/delete received files and install through Android PackageInstaller. Optional Shizuku-assisted silent installation is available in the GitHub beta build.
 - **Backup and storage:** save received packages, optionally auto-save/auto-install, export the app inventory as CSV, back up installed user apps, inspect received-file metadata, and clear received files or share-cache storage.
-- **Appearance and settings:** OLED, Dark, Light, and System themes; a preset accent chooser; theme-aware Home / Updates / Apps / Settings navigation labels and icons; network, storage, installation, permission, and About controls.
+- **Appearance and settings:** OLED, Dark, Light, and System themes; a preset accent chooser; network, storage, installation, permission, and About controls.
 - **Distribution:** `beta` is the ad-free GitHub build with Shizuku; `store` is the Play build with ads/consent and without Shizuku.
 
 ## Complete product feature inventory (preserve existing behavior)
@@ -80,13 +80,13 @@ Last updated: 2026-12-28
 - Close after complete: optional app shutdown after all queued transfer work has finished; the beta UI exposes the control in the Transfers card.
 
 ### Automatic update synchronization
-- Connect and Sync compares both devices and sends only strictly newer compatible versions in the correct direction; it excludes system apps and packages hidden by the local Apps blacklist, never downgrades, and does not migrate missing apps through this update-only flow.
+- Connect and Sync compares both devices and sends only strictly newer compatible versions in the correct direction; never downgrade and do not migrate missing apps through this update-only flow.
 - Known signer mismatches are skipped; received packages use the normal validation and automatic-install preference. Unsupported apps, insufficient storage, disconnects, partial retries, and real-device behavior still require testing.
 - Share this device includes a shortcut to the same Sync updated apps flow when a peer is connected.
 
 ### Appearance, navigation, and distribution
 - Dark, OLED, Light, and System appearance modes; preset cyan, purple, green, orange, and pink accent colors; current beta palette uses true-black OLED surfaces and high-contrast text/outlined surfaces.
-- Main destinations are Home, Apps, Updates, and Settings. Their bottom-navigation labels and icons use the active theme's text, icon, and indicator colors. The Home screen contains the transfer summary, Share this device, Connect/Compare, Connect and Sync, a Close app action, Share AppSync, and the Received files section.
+- Main destinations are Home, Apps, Updates, and Settings. The Home screen contains the transfer summary, Share this device, Connect/Compare, Connect and Sync, Share AppSync, and the Received files section.
 - `beta` branch: GitHub-only, no ads, optional Shizuku support.
 - `store` branch: Play-only, ads/consent enabled, no Shizuku SDK or provider.
 - Settings include connection, storage, installation, appearance, permission, About, and optional GitHub-only support controls.
@@ -106,12 +106,6 @@ Last updated: 2026-12-28
 - App signer fingerprints are cached by package name and `lastUpdateTime`; missing/stale fingerprints are computed with a bounded four-worker executor. Removed packages are pruned from the signature cache. This avoids repeating sequential PackageManager signer lookups on every rescan.
 - These changes preserve the existing navigation, visible UI, app filters, comparison results, transfer behavior, and installation flows.
 - Remaining performance verification: benchmark app scanning, icon loading, list scrolling, and simultaneous transfer updates on physical Android devices with small and large app inventories. Do not describe a runtime lag score as measured until such profiling is completed.
-
-## Current beta build update — 2026-12-28
-- Added a Home-screen **Close app** button beside the retained Share AppSync shortcut. When transfers are active it warns the user to finish or cancel them first; when idle it stops the sharing server and foreground service, removes the task, and terminates the app process.
-- Bottom-navigation colors use the active theme. Apps, Updates, and Settings page titles now explicitly use the theme's on-background color. Added Cyberpunk mode with neon magenta/cyan/violet roles and five new accent presets. Renamed Installing to Install options.
-- Automatic updated-app sync filters the persistent Apps blacklist on both outgoing and incoming package lists. Existing system-app and signer-mismatch exclusions remain in place, and missing apps are still not migrated by this update-only flow.
-- This update is being prepared on the `beta` branch for the user's next release build. Do not mark it released until CI succeeds and physical-device checks have been completed.
 
 ## Current Settings and distribution links
 The Settings screen on `main` includes:

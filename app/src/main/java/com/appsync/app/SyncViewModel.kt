@@ -399,23 +399,6 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
         toast(if (closeWhenDone) "AppSync will close when all transfers finish" else "AppSync will stay open")
     }
 
-    /** Stops AppSync services and exits its process without interrupting active transfers. */
-    fun closeApp() {
-        if (transferMap.values.any { it.isActive }) {
-            toast("Transfers are active. Finish or cancel them before closing AppSync.")
-            return
-        }
-        closeWhenDone = false
-        if (serverRunning) stopServer()
-        SyncService.stop(app)
-        viewModelScope.launch {
-            delay(150)
-            _events.tryEmit(UiEvent.CloseApp)
-            delay(300)
-            android.os.Process.killProcess(android.os.Process.myPid())
-        }
-    }
-
     private fun shutdownApp() {
         closeWhenDone = false
         if (serverRunning) stopServer()
@@ -482,7 +465,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun changeAccentColor(color: String) {
-        if (color !in setOf("cyan", "purple", "green", "orange", "pink", "red", "yellow", "indigo", "mint", "coral")) return
+        if (color !in setOf("cyan", "purple", "green", "orange", "pink")) return
         accentColor = color
         prefs.edit().putString("accent_color", color).apply()
     }
@@ -782,13 +765,13 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
                 val signatureBlocked = current.signatureMismatch
                 val toSend = current.newerHere.filter { item ->
                     val remote = remoteMap[item.packageName]
-                    !item.isSystemApp && item.packageName !in blacklistedAppPackages && remote != null && !remote.isSystemApp &&
+                    !item.isSystemApp && remote != null && !remote.isSystemApp &&
                         item.versionCode > remote.versionCode &&
                         item.packageName !in signatureBlocked
                 }
                 val toReceive = current.newerThere.filter { remote ->
                     val local = localMap[remote.packageName]
-                    !remote.isSystemApp && remote.packageName !in blacklistedAppPackages && local != null && !local.isSystemApp &&
+                    !remote.isSystemApp && local != null && !local.isSystemApp &&
                         remote.versionCode > local.versionCode &&
                         remote.packageName !in signatureBlocked
                 }
