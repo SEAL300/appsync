@@ -45,7 +45,6 @@ private enum class AppSortMode(val label: String) { NAME("Name"), SIZE("Size"), 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppsScreen(vm: SyncViewModel) {
-    val transferState by vm.transferList.collectAsState()
     val apps = vm.apps
     var sortMode by remember { mutableStateOf(AppSortMode.NAME) }
     var sortMenu by remember { mutableStateOf(false) }
@@ -54,7 +53,9 @@ fun AppsScreen(vm: SyncViewModel) {
     var missingOnly by remember { mutableStateOf(false) }
     var infoApp by remember { mutableStateOf<AppItem?>(null) }
     val category = vm.category
-    val visibleApps = apps.filterNot { vm.isAppBlacklisted(it.packageName) }
+    val visibleApps = remember(apps, vm.blacklistedAppPackages) {
+        apps.filterNot { it.packageName in vm.blacklistedAppPackages }
+    }
     val userCount = remember(visibleApps) { visibleApps.count { !it.isSystemApp } }
     val systemCount = visibleApps.size - userCount
 

@@ -18,6 +18,7 @@ Resume from the highest-priority unchecked item. Do not mark an item complete un
 - [x] Settings About links point to the current AppSync repository, website, and privacy policy.
 - [x] GitHub-flavor-only optional support section with PayPal and BTC copy action.
 - [x] Updated the README and GitHub Pages website to use the official high-resolution AppSync logo (3072×1728) and app icon (1024×1024), provided through GitHub issue attachment assets.
+- [x] Removed unused transfer-progress subscriptions from Apps and Updates; memoized derived app/comparison lists; and cached signer fingerprints with bounded parallel lookups. Physical-device performance profiling remains open.
 
 ## Priority 1 — Reliability and verification
 - [x] Establish a repeatable clean build for `assembleDebug` and `assembleRelease` on `beta`. GitHub Actions run #3 passed `clean`, both APK assembly tasks, and `testDebugUnitTest`; both APK artifacts uploaded successfully.

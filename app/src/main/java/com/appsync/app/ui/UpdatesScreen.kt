@@ -25,7 +25,6 @@ import com.appsync.app.util.formatSize
 
 @Composable
 fun UpdatesScreen(vm: SyncViewModel, onGoHome: () -> Unit) {
-    val transferState by vm.transferList.collectAsState()
     val cmp = vm.visibleComparison
     val tab = vm.updatesTab
     val selected = vm.updatesSelected
@@ -52,17 +51,27 @@ fun UpdatesScreen(vm: SyncViewModel, onGoHome: () -> Unit) {
                 name(it).contains(q, ignoreCase = true) || packageName(it).contains(q, ignoreCase = true)
             }
 
-        val newerHere = cmp.newerHere.matching({ it.appName }, { it.packageName })
-        val newerThere = cmp.newerThere.matching({ it.appName }, { it.packageName })
-        val missingThere = cmp.missingThere.matching({ it.appName }, { it.packageName })
-        val missingHere = cmp.missingHere.matching({ it.appName }, { it.packageName })
+        val newerHere = remember(cmp.newerHere, q) {
+            cmp.newerHere.matching({ it.appName }, { it.packageName })
+        }
+        val newerThere = remember(cmp.newerThere, q) {
+            cmp.newerThere.matching({ it.appName }, { it.packageName })
+        }
+        val missingThere = remember(cmp.missingThere, q) {
+            cmp.missingThere.matching({ it.appName }, { it.packageName })
+        }
+        val missingHere = remember(cmp.missingHere, q) {
+            cmp.missingHere.matching({ it.appName }, { it.packageName })
+        }
         val localMap = remember(vm.apps) { vm.apps.associateBy { it.packageName } }
 
         // everything that is listed in the current tab (used by "Select all")
-        val visiblePackages: List<String> = when (tab) {
-            UpdatesTab.SEND -> newerHere.map { it.packageName }
-            UpdatesTab.RECEIVE -> newerThere.map { it.packageName }
-            UpdatesTab.MISSING -> missingThere.map { it.packageName } + missingHere.map { it.packageName }
+        val visiblePackages: List<String> = remember(tab, newerHere, newerThere, missingThere, missingHere) {
+            when (tab) {
+                UpdatesTab.SEND -> newerHere.map { it.packageName }
+                UpdatesTab.RECEIVE -> newerThere.map { it.packageName }
+                UpdatesTab.MISSING -> missingThere.map { it.packageName } + missingHere.map { it.packageName }
+            }
         }
 
         LazyColumn(

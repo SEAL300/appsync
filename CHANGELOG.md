@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Performance and scan efficiency (2026-12-28)
+- Removed unused transfer-progress subscriptions from Apps and Updates so frequent progress events no longer trigger pointless screen recompositions.
+- Memoized the Apps blacklist filter and the Updates search/comparison result lists to avoid rebuilding them on unrelated state changes.
+- Cached signer fingerprints by package and app update timestamp, and computed cache misses with a bounded four-worker pool instead of sequential PackageManager lookups.
+- Preserved all existing app, transfer, pairing, installation, navigation, and theme behavior. Runtime profiling and physical-device verification remain required.
+
 ## Unreleased — Pairing and auto-sync refinements
 - Reduced the idle Transfers message to one compact line.
 - Automatic synchronization now excludes system apps and opens the pairing QR code when enabled.

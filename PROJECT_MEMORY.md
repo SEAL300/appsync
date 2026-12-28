@@ -1,6 +1,6 @@
 # AppSync project memory
 
-Last updated: 2026-12-27
+Last updated: 2026-12-28
 
 ## Project identity
 - App name: **AppSync**.
@@ -86,6 +86,17 @@ Last updated: 2026-12-27
 - App widgets and Quick Settings tiles are future work.
 - Authenticated encrypted transport is future work; current local transfer traffic is plain HTTP and not end-to-end encrypted.
 - HTTP Range resume, full ABI/minimum-Android preflight, additional protocol/security tests, full localization/RTL review, and physical-device verification remain open.
+
+## Performance review (2026-12-28)
+
+- Audited the live `beta` source at commit `cff01ad50cad25381df222476b2debb0e0a8d5ba`; the uploaded ZIP was older and was not used as the write base.
+- Static lag rating before optimization: **6/10** (moderate avoidable UI work). This is a source-level engineering estimate, not a measured FPS, frame-time, CPU, or memory benchmark.
+- The Apps and Updates screens subscribed to `transferList` with `collectAsState()` but never read the collected value. Each transfer-progress emission could therefore recompose those screens unnecessarily. Those unused subscriptions are removed.
+- The Apps screen now remembers its blacklist-filtered list while the app inventory and blacklist remain unchanged.
+- The Updates screen now remembers its search-filtered comparison groups and current-tab package list while their inputs remain unchanged.
+- App signer fingerprints are cached by package name and `lastUpdateTime`; missing/stale fingerprints are computed with a bounded four-worker executor. Removed packages are pruned from the signature cache. This avoids repeating sequential PackageManager signer lookups on every rescan.
+- These changes preserve the existing navigation, visible UI, app filters, comparison results, transfer behavior, and installation flows.
+- Remaining performance verification: benchmark app scanning, icon loading, list scrolling, and simultaneous transfer updates on physical Android devices with small and large app inventories. Do not describe a runtime lag score as measured until such profiling is completed.
 
 ## Current Settings and distribution links
 The Settings screen on `main` includes:
