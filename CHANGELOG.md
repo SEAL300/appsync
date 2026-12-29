@@ -1,4 +1,39 @@
+## Unreleased
+
+- Removed the Neumorphism UI style.
+- Made Material, Cyberpunk, Neo-Brutalism, and Liquid Glass styles adapt to OLED, dark, and light theme modes, with distinct style wallpapers.
+- Arranged the UI style choices in a two-row grid in Appearance settings.
+
 # Changelog
+
+## Unreleased — Advanced appearance styles and custom accents (2026-12-29)
+- Implemented full-screen Liquid Glass styling with a cool frosted backdrop, translucent cards, and bright glass-edge highlights.
+- Implemented Cyberpunk styling with a near-black technical grid, dark teal angular cards, and cyan/pink neon corner details.
+- Replaced the final five fixed accent swatches with an interactive hue/saturation color wheel while keeping the first five presets.
+- Persist custom accent selections as hex colors and continue recognizing previously saved preset names.
+
+## Unreleased — Appearance fixes (2026-12-29)
+- Made Apps and Updates page headings explicitly follow the active theme's on-background text color.
+- Fixed the five additional accent swatches so red, yellow, indigo, mint, and coral now map to actual theme primary colors when selected.
+- Added Cyberpunk and Liquid Glass appearance modes after OLED, Dark, Light, and System.
+- Cyberpunk uses a violet-black base and neon magenta/cyan/violet accents. Liquid Glass uses a cool frosted blue palette with translucent surfaces and readable foreground colors.
+
+## Unreleased — Performance and scan efficiency (2026-12-28)
+- Removed unused transfer-progress subscriptions from Apps and Updates so frequent progress events no longer trigger pointless screen recompositions.
+- Memoized the Apps blacklist filter and the Updates search/comparison result lists to avoid rebuilding them on unrelated state changes.
+- Cached signer fingerprints by package and app update timestamp, and computed cache misses with a bounded four-worker pool instead of sequential PackageManager lookups.
+- Preserved all existing app, transfer, pairing, installation, navigation, and theme behavior. Runtime profiling and physical-device verification remain required.
+
+## Unreleased — Pairing and auto-sync refinements
+- Reduced the idle Transfers message to one compact line.
+- Automatic synchronization now excludes system apps and opens the pairing QR code when enabled.
+- Added an authenticated pairing exchange so connected AppSync devices can share their address and pair code and establish the reverse connection automatically.
+
+
+## Unreleased — Automatic sync and compact navigation
+- Made the Apps alphabet rail swipeable so users can scrub through letters and jump to matching app groups.
+- Added a Home-screen automatic updated-app sync control. It enables device sharing and starts the existing bidirectional newer-version sync automatically after a connection is established.
+- Replaced text-heavy accent-color chips with compact circular swatches and made the appearance theme selector horizontally scrollable on narrow screens.
 
 ## Unreleased — Beta transfer and Apps UI follow-up (2026-12-27)
 - Fixed the app-list item animation to use the supported Compose `Modifier.animateItem()` API so CI compilation can proceed.
