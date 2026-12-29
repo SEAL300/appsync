@@ -16,8 +16,7 @@ enum class AppThemeMode(val label: String) {
 }
 
 enum class AppUiStyle(val label: String) {
-    MATERIAL("Material"), NEUMORPHISM("Neumorphism"), CYBERPUNK("Cyberpunk"),
-    NEO_BRUTALISM("Neo-Brutalism"), LIQUID_GLASS("Liquid Glass")
+    MATERIAL("Material"), CYBERPUNK("Cyberpunk"), NEO_BRUTALISM("Neo-Brutalism"), LIQUID_GLASS("Liquid Glass")
 }
 
 enum class ConnectionMode(val label: String) {
