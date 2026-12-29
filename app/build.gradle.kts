@@ -113,26 +113,44 @@ dependencies {
 // Safety net for the file you upload to Google Play. A Play release must never
 // silently fall back to debug signing or use placeholder/test AdMob configuration.
 // Validate Store signing and AdMob configuration immediately before packaging.
-// Task-specific lazy configuration avoids a build-wide graph callback, which is skipped on configuration-cache hits.
+// Configure lazily so debug-only builds do not require a release bundle task.
 tasks.configureEach {
     if (name == "bundleRelease") {
         doFirst {
-            val requiredKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword", "admobAppId", "admobBannerId")
-        val missingKeys = requiredKeys.filter { keystoreProps.getProperty(it).isNullOrBlank() }
-        if (missingKeys.isNotEmpty()) {
-            throw GradleException("Store release configuration is incomplete in local keystore.properties. Missing: ${missingKeys.joinToString()}. See keystore.properties.example.")
-        }
+            val requiredKeys = listOf(
+                "storeFile",
+                "storePassword",
+                "keyAlias",
+                "keyPassword",
+                "admobAppId",
+                "admobBannerId"
+            )
+            val missingKeys = requiredKeys.filter { keystoreProps.getProperty(it).isNullOrBlank() }
+            if (missingKeys.isNotEmpty()) {
+                throw GradleException(
+                    "Store release configuration is incomplete in local keystore.properties. " +
+                        "Missing: ${missingKeys.joinToString()}. See keystore.properties.example."
+                )
+            }
 
-        val signingFile = rootProject.file(keystoreProps.getProperty("storeFile"))
-        if (!signingFile.isFile) {
-            throw GradleException("Store signing keystore was not found at the configured storeFile path. Check local keystore.properties.")
-        }
+            val signingFile = rootProject.file(keystoreProps.getProperty("storeFile"))
+            if (!signingFile.isFile) {
+                throw GradleException(
+                    "Store signing keystore was not found at the configured storeFile path. " +
+                        "Check local keystore.properties."
+                )
+            }
 
-        val configuredAppId = keystoreProps.getProperty("admobAppId")
-        val configuredBannerId = keystoreProps.getProperty("admobBannerId")
-        if (configuredAppId == testAppId || configuredBannerId == testBannerId ||
-            !configuredAppId.startsWith("ca-app-pub-") || !configuredBannerId.startsWith("ca-app-pub-")) {
-            throw GradleException("Configure real AdMob App ID and banner unit ID in local keystore.properties before building the Store bundle.")
+            val configuredAppId = keystoreProps.getProperty("admobAppId")
+            val configuredBannerId = keystoreProps.getProperty("admobBannerId")
+            if (configuredAppId == testAppId || configuredBannerId == testBannerId ||
+                !configuredAppId.startsWith("ca-app-pub-") ||
+                !configuredBannerId.startsWith("ca-app-pub-")
+            ) {
+                throw GradleException(
+                    "Configure real AdMob App ID and banner unit ID in local keystore.properties " +
+                        "before building the Store bundle."
+                )
             }
         }
     }
