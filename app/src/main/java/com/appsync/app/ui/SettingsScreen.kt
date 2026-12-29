@@ -112,9 +112,19 @@ private fun SettingsList(vm: SyncViewModel, actions: PermissionActions, modifier
                 }
                 Text("UI style", style = MaterialTheme.typography.labelLarge)
                 Text("Component appearance, depth and motion", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    com.appsync.app.model.AppUiStyle.entries.forEach { style ->
-                        FilterChip(selected = vm.uiStyle == style, onClick = { vm.updateUiStyle(style) }, label = { Text(style.label) })
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    com.appsync.app.model.AppUiStyle.entries.chunked(2).forEach { styles ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                            styles.forEach { style ->
+                                FilterChip(
+                                    selected = vm.uiStyle == style,
+                                    onClick = { vm.updateUiStyle(style) },
+                                    label = { Text(style.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                            if (styles.size == 1) Spacer(Modifier.weight(1f))
+                        }
                     }
                 }
                 Text("Accent color", style = MaterialTheme.typography.labelLarge)
