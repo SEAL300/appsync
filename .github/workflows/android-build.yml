@@ -2,9 +2,9 @@ name: Android Store build and test
 
 on:
   push:
-    branches: [store]
+    branches: [store, test/gradle-9.9.4-store]
   pull_request:
-    branches: [store]
+    branches: [store, test/gradle-9.9.4-store]
   workflow_dispatch:
 
 permissions:
