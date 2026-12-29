@@ -32,7 +32,11 @@ android {
     }
 
     sourceSets {
-        getByName("main") { java.srcDir("src/play/java") }
+        getByName("main") {
+            // AGP 9 built-in Kotlin only compiles custom Kotlin roots registered
+            // through AndroidSourceSet.kotlin, not AndroidSourceSet.java.
+            kotlin.directories += "src/play/java"
+        }
     }
 
     signingConfigs {
