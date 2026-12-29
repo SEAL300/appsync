@@ -184,12 +184,34 @@ fun AppSyncTheme(themeMode: AppThemeMode, accentColor: String = "cyan", uiStyle:
         AppThemeMode.CYBERPUNK -> CyberpunkColors
         AppThemeMode.LIQUID_GLASS -> LiquidGlassColors
     }
+    val oled = themeMode == AppThemeMode.OLED
     val styledColors = when (uiStyle) {
-        AppUiStyle.CYBERPUNK -> CyberpunkColors
+        AppUiStyle.CYBERPUNK -> CyberpunkColors.copy(
+            background = when { oled -> Color(0xFF000000); dark -> Color(0xFF02090C); else -> Color(0xFFF2F8FA) },
+            onBackground = if (dark) Color(0xFF8EF8FC) else Color(0xFF09272D),
+            surface = when { oled -> Color(0xFF05090D); dark -> Color(0xFF06171C); else -> Color(0xFFE1F0F2) },
+            onSurface = if (dark) Color(0xFFE9FEFF) else Color(0xFF10282D),
+            surfaceVariant = if (dark) Color(0xE20A252B) else Color(0xFFD3E7E9),
+            onSurfaceVariant = if (dark) Color(0xFFB0D5D9) else Color(0xFF34565B),
+            outline = if (dark) Color(0xFF278B94) else Color(0xFF18727B),
+            outlineVariant = if (dark) Color(0xFF164B53) else Color(0xFF8BB9BC)
+        )
+        AppUiStyle.NEO_BRUTALISM -> baseColors.copy(
+            background = when { oled -> Color.Black; dark -> Color(0xFF171717); else -> Color(0xFFFFF8E8) },
+            onBackground = if (dark) Color(0xFFF7F4EA) else Color(0xFF171717),
+            surface = when { oled -> Color(0xFF080808); dark -> Color(0xFF242424); else -> Color(0xFFFFFDF6) },
+            onSurface = if (dark) Color(0xFFF7F4EA) else Color(0xFF171717),
+            surfaceVariant = when { oled -> Color(0xFF111111); dark -> Color(0xFF303030); else -> Color(0xFFFFE9A8) },
+            onSurfaceVariant = if (dark) Color(0xFFD5D0C4) else Color(0xFF403A2E),
+            outline = if (dark) Color(0xFFE8E2D5) else Color(0xFF171717),
+            outlineVariant = if (dark) Color(0xFF777166) else Color(0xFF171717)
+        )
         AppUiStyle.LIQUID_GLASS -> LiquidGlassColors.copy(
-            background = if (dark) Color(0xFF142331) else Color(0xFFDCE8EF),
+            background = when { oled -> Color(0xFF03090F); dark -> Color(0xFF142331); else -> Color(0xFFDCE8EF) },
             onBackground = if (dark) Color(0xFFF3F8FF) else Color(0xFF172638),
+            surface = if (dark) Color(0xA81D3446) else Color(0xC7FFFFFF),
             onSurface = if (dark) Color(0xFFF3F8FF) else Color(0xFF172638),
+            surfaceVariant = if (dark) Color(0x99496A80) else Color(0xBFEAF2F6),
             onSurfaceVariant = if (dark) Color(0xFFC0D0DF) else Color(0xFF52677B)
         )
         else -> baseColors
@@ -227,105 +249,74 @@ fun AppSyncTheme(themeMode: AppThemeMode, accentColor: String = "cyan", uiStyle:
 @Composable
 private fun AppSyncBackdrop(themeMode: AppThemeMode, systemDark: Boolean) {
     val style = LocalAppUiStyle.current
-    if (style == AppUiStyle.LIQUID_GLASS) {
-        Canvas(Modifier.fillMaxSize()) {
-            drawRect(Brush.linearGradient(
-                if (systemDark || themeMode == AppThemeMode.DARK || themeMode == AppThemeMode.OLED)
-                    listOf(Color(0xFF142331), Color(0xFF263F50), Color(0xFF172B3B))
-                else listOf(Color(0xFFE8F1F5), Color(0xFFB7CBD6), Color(0xFFDCE8EF)),
-                start = Offset.Zero, end = Offset(size.width, size.height)
-            ))
-            drawCircle(Brush.radialGradient(listOf(Color(0xAAFFFFFF), Color.Transparent), Offset(size.width * 0.12f, size.height * 0.17f), size.maxDimension * 0.66f), size.maxDimension * 0.66f, Offset(size.width * 0.12f, size.height * 0.17f))
-            drawCircle(Brush.radialGradient(listOf(Color(0x5579B6D2), Color.Transparent), Offset(size.width * 0.9f, size.height * 0.58f), size.maxDimension * 0.72f), size.maxDimension * 0.72f, Offset(size.width * 0.9f, size.height * 0.58f))
-        }
-        return
+    val dark = when (themeMode) {
+        AppThemeMode.OLED, AppThemeMode.DARK, AppThemeMode.CYBERPUNK, AppThemeMode.LIQUID_GLASS -> true
+        AppThemeMode.LIGHT -> false
+        AppThemeMode.SYSTEM -> systemDark
     }
-    if (style == AppUiStyle.CYBERPUNK) {
-        Canvas(Modifier.fillMaxSize()) {
-            drawRect(Color(0xFF02090C))
-            drawCircle(Brush.radialGradient(listOf(Color(0x3334E8F1), Color.Transparent), Offset.Zero, size.maxDimension * 0.9f), size.maxDimension * 0.9f, Offset.Zero)
-            drawCircle(Brush.radialGradient(listOf(Color(0x22FF3F83), Color.Transparent), Offset(size.width, size.height), size.maxDimension * 0.7f), size.maxDimension * 0.7f, Offset(size.width, size.height))
-        }
-        return
-    }
-    when (themeMode) {
-        AppThemeMode.OLED -> Box(Modifier.fillMaxSize().background(Color.Black))
-        AppThemeMode.DARK -> Canvas(Modifier.fillMaxSize()) {
-            drawRect(
-                Brush.radialGradient(
-                    colors = listOf(Color(0xFF142A42), Color(0xFF0A1728), Color(0xFF070B14)),
-                    center = Offset(size.width * 0.48f, size.height * 0.16f),
-                    radius = size.maxDimension * 0.95f
-                )
-            )
-        }
-        AppThemeMode.LIGHT -> Box(
-            Modifier.fillMaxSize().background(
-                Brush.verticalGradient(listOf(Color(0xFFF9FBFF), Color(0xFFE7EEF7)))
-            )
-        )
-        AppThemeMode.SYSTEM -> {
-            if (systemDark) {
-                Canvas(Modifier.fillMaxSize()) {
-                    drawRect(Brush.radialGradient(
-                        listOf(Color(0xFF142A42), Color(0xFF0A1728), Color(0xFF070B14)),
-                        center = Offset(size.width * 0.48f, size.height * 0.16f),
-                        radius = size.maxDimension * 0.95f
-                    ))
+    val oled = themeMode == AppThemeMode.OLED
+
+    when (style) {
+        AppUiStyle.CYBERPUNK -> {
+            Canvas(Modifier.fillMaxSize()) {
+                drawRect(if (oled) Color.Black else if (dark) Color(0xFF02090C) else Color(0xFFEAF3F4))
+                val cyan = if (dark) Color(0x3334E8F1) else Color(0x3312AAB5)
+                val pink = if (dark) Color(0x22FF3F83) else Color(0x22D52B75)
+                drawCircle(Brush.radialGradient(listOf(cyan, Color.Transparent), Offset.Zero, size.maxDimension * 0.9f), size.maxDimension * 0.9f, Offset.Zero)
+                drawCircle(Brush.radialGradient(listOf(pink, Color.Transparent), Offset(size.width, size.height), size.maxDimension * 0.7f), size.maxDimension * 0.7f, Offset(size.width, size.height))
+                val gridColor = if (dark) Color(0x1038DDE7) else Color(0x18208088)
+                val grid = 38.dp.toPx()
+                var x = 0f
+                while (x < size.width) {
+                    drawLine(gridColor, Offset(x, 0f), Offset(x, size.height), 1.dp.toPx())
+                    x += grid
                 }
-            } else {
-                Box(Modifier.fillMaxSize().background(
-                    Brush.verticalGradient(listOf(Color(0xFFF9FBFF), Color(0xFFE7EEF7)))
+                var y = 0f
+                while (y < size.height) {
+                    drawLine(gridColor, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
+                    y += grid
+                }
+            }
+        }
+        AppUiStyle.NEO_BRUTALISM -> {
+            Canvas(Modifier.fillMaxSize()) {
+                drawRect(when { oled -> Color.Black; dark -> Color(0xFF171717); else -> Color(0xFFFFF8E8) })
+                val blockA = if (dark) Color(0xFF3A3020) else Color(0xFFFFD84D)
+                val blockB = if (dark) Color(0xFF193A3B) else Color(0xFF83D8D0)
+                drawCircle(blockA.copy(alpha = if (dark) 0.28f else 0.42f), size.minDimension * 0.42f, Offset(size.width * 0.92f, size.height * 0.12f))
+                drawRect(blockB.copy(alpha = if (dark) 0.22f else 0.35f), topLeft = Offset(-size.width * 0.2f, size.height * 0.72f), size = androidx.compose.ui.geometry.Size(size.width * 0.72f, size.height * 0.2f))
+                val line = if (dark) Color(0x22FFFFFF) else Color(0x33171717)
+                val step = 34.dp.toPx()
+                var x = 0f
+                while (x < size.width) {
+                    drawLine(line, Offset(x, 0f), Offset(x, size.height), 1.dp.toPx())
+                    x += step
+                }
+            }
+        }
+        AppUiStyle.LIQUID_GLASS -> {
+            Canvas(Modifier.fillMaxSize()) {
+                drawRect(Brush.linearGradient(
+                    when { oled -> listOf(Color(0xFF000000), Color(0xFF071522), Color(0xFF020509)); dark -> listOf(Color(0xFF142331), Color(0xFF263F50), Color(0xFF172B3B)); else -> listOf(Color(0xFFE8F1F5), Color(0xFFB7CBD6), Color(0xFFDCE8EF)) },
+                    start = Offset.Zero, end = Offset(size.width, size.height)
                 ))
+                drawCircle(Brush.radialGradient(listOf(Color(0xAAFFFFFF), Color.Transparent), Offset(size.width * 0.12f, size.height * 0.17f), size.maxDimension * 0.66f), size.maxDimension * 0.66f, Offset(size.width * 0.12f, size.height * 0.17f))
+                drawCircle(Brush.radialGradient(listOf(Color(0x5579B6D2), Color.Transparent), Offset(size.width * 0.9f, size.height * 0.58f), size.maxDimension * 0.72f), size.maxDimension * 0.72f, Offset(size.width * 0.9f, size.height * 0.58f))
+                drawCircle(Brush.radialGradient(listOf(Color(0x88DCE9ED), Color.Transparent), Offset(size.width * 0.25f, size.height * 0.92f), size.maxDimension * 0.55f), size.maxDimension * 0.55f, Offset(size.width * 0.25f, size.height * 0.92f))
             }
         }
-        AppThemeMode.CYBERPUNK -> Canvas(Modifier.fillMaxSize()) {
-            drawRect(Color(0xFF02090C))
-            drawCircle(
-                Brush.radialGradient(listOf(Color(0x3334E8F1), Color.Transparent), Offset(0f, 0f), size.maxDimension * 0.9f),
-                radius = size.maxDimension * 0.9f,
-                center = Offset(0f, 0f)
-            )
-            drawCircle(
-                Brush.radialGradient(listOf(Color(0x22FF3F83), Color.Transparent), Offset(size.width, size.height), size.maxDimension * 0.7f),
-                radius = size.maxDimension * 0.7f,
-                center = Offset(size.width, size.height)
-            )
-            val grid = 38.dp.toPx()
-            var x = 0f
-            while (x < size.width) {
-                drawLine(Color(0x1038DDE7), Offset(x, 0f), Offset(x, size.height), 1.dp.toPx())
-                x += grid
+        else -> when (themeMode) {
+            AppThemeMode.OLED -> Box(Modifier.fillMaxSize().background(Color.Black))
+            AppThemeMode.DARK -> Canvas(Modifier.fillMaxSize()) {
+                drawRect(Brush.radialGradient(listOf(Color(0xFF142A42), Color(0xFF0A1728), Color(0xFF070B14)), center = Offset(size.width * 0.48f, size.height * 0.16f), radius = size.maxDimension * 0.95f))
             }
-            var y = 0f
-            while (y < size.height) {
-                drawLine(Color(0x1038DDE7), Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
-                y += grid
-            }
-        }
-        AppThemeMode.LIQUID_GLASS -> Canvas(Modifier.fillMaxSize()) {
-            drawRect(
-                Brush.linearGradient(
-                    listOf(Color(0xFFB9CDD5), Color(0xFF7796A7), Color(0xFF526F83), Color(0xFFA7B9BD)),
-                    start = Offset.Zero,
-                    end = Offset(size.width, size.height)
-                )
-            )
-            drawCircle(
-                Brush.radialGradient(listOf(Color(0xCCECF7FB), Color(0x448DAFBE), Color.Transparent), Offset(size.width * 0.12f, size.height * 0.17f), size.maxDimension * 0.66f),
-                radius = size.maxDimension * 0.66f,
-                center = Offset(size.width * 0.12f, size.height * 0.17f)
-            )
-            drawCircle(
-                Brush.radialGradient(listOf(Color(0x88758FA0), Color(0x2280A7B7), Color.Transparent), Offset(size.width * 0.9f, size.height * 0.58f), size.maxDimension * 0.72f),
-                radius = size.maxDimension * 0.72f,
-                center = Offset(size.width * 0.9f, size.height * 0.58f)
-            )
-            drawCircle(
-                Brush.radialGradient(listOf(Color(0x88DCE9ED), Color.Transparent), Offset(size.width * 0.25f, size.height * 0.92f), size.maxDimension * 0.55f),
-                radius = size.maxDimension * 0.55f,
-                center = Offset(size.width * 0.25f, size.height * 0.92f)
-            )
+            AppThemeMode.LIGHT -> Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFF9FBFF), Color(0xFFE7EEF7)))))
+            AppThemeMode.SYSTEM -> if (systemDark) {
+                Canvas(Modifier.fillMaxSize()) {
+                    drawRect(Brush.radialGradient(listOf(Color(0xFF142A42), Color(0xFF0A1728), Color(0xFF070B14)), center = Offset(size.width * 0.48f, size.height * 0.16f), radius = size.maxDimension * 0.95f))
+                }
+            } else Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFF9FBFF), Color(0xFFE7EEF7)))))
+            AppThemeMode.CYBERPUNK, AppThemeMode.LIQUID_GLASS -> Box(Modifier.fillMaxSize().background(if (dark) Color(0xFF070B14) else Color(0xFFF5F7FC)))
         }
     }
 }
