@@ -114,7 +114,7 @@ dependencies {
 // Safety net for the file you upload to Google Play. A Play release must never
 // silently fall back to debug signing or use placeholder/test AdMob configuration.
 // Validate Store signing and AdMob configuration immediately before packaging.
-// Using the task provider avoids the deprecated TaskExecutionGraph.whenReady API.
+// Task-specific lazy configuration avoids a build-wide graph callback, which is skipped on configuration-cache hits.
 tasks.named("bundleRelease") {
     doFirst {
         val requiredKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword", "admobAppId", "admobBannerId")
