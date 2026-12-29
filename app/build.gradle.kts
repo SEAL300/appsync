@@ -114,9 +114,10 @@ dependencies {
 // silently fall back to debug signing or use placeholder/test AdMob configuration.
 // Validate Store signing and AdMob configuration immediately before packaging.
 // Task-specific lazy configuration avoids a build-wide graph callback, which is skipped on configuration-cache hits.
-tasks.named("bundleRelease") {
-    doFirst {
-        val requiredKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword", "admobAppId", "admobBannerId")
+tasks.configureEach {
+    if (name == "bundleRelease") {
+        doFirst {
+            val requiredKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword", "admobAppId", "admobBannerId")
         val missingKeys = requiredKeys.filter { keystoreProps.getProperty(it).isNullOrBlank() }
         if (missingKeys.isNotEmpty()) {
             throw GradleException("Store release configuration is incomplete in local keystore.properties. Missing: ${missingKeys.joinToString()}. See keystore.properties.example.")
@@ -132,6 +133,7 @@ tasks.named("bundleRelease") {
         if (configuredAppId == testAppId || configuredBannerId == testBannerId ||
             !configuredAppId.startsWith("ca-app-pub-") || !configuredBannerId.startsWith("ca-app-pub-")) {
             throw GradleException("Configure real AdMob App ID and banner unit ID in local keystore.properties before building the Store bundle.")
+            }
         }
     }
 }
