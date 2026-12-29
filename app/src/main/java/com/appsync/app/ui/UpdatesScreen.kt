@@ -25,7 +25,6 @@ import com.appsync.app.util.formatSize
 
 @Composable
 fun UpdatesScreen(vm: SyncViewModel, onGoHome: () -> Unit) {
-    val transferState by vm.transferList.collectAsState()
     val cmp = vm.visibleComparison
     val tab = vm.updatesTab
     val selected = vm.updatesSelected
@@ -52,17 +51,27 @@ fun UpdatesScreen(vm: SyncViewModel, onGoHome: () -> Unit) {
                 name(it).contains(q, ignoreCase = true) || packageName(it).contains(q, ignoreCase = true)
             }
 
-        val newerHere = cmp.newerHere.matching({ it.appName }, { it.packageName })
-        val newerThere = cmp.newerThere.matching({ it.appName }, { it.packageName })
-        val missingThere = cmp.missingThere.matching({ it.appName }, { it.packageName })
-        val missingHere = cmp.missingHere.matching({ it.appName }, { it.packageName })
+        val newerHere = remember(cmp.newerHere, q) {
+            cmp.newerHere.matching({ it.appName }, { it.packageName })
+        }
+        val newerThere = remember(cmp.newerThere, q) {
+            cmp.newerThere.matching({ it.appName }, { it.packageName })
+        }
+        val missingThere = remember(cmp.missingThere, q) {
+            cmp.missingThere.matching({ it.appName }, { it.packageName })
+        }
+        val missingHere = remember(cmp.missingHere, q) {
+            cmp.missingHere.matching({ it.appName }, { it.packageName })
+        }
         val localMap = remember(vm.apps) { vm.apps.associateBy { it.packageName } }
 
         // everything that is listed in the current tab (used by "Select all")
-        val visiblePackages: List<String> = when (tab) {
-            UpdatesTab.SEND -> newerHere.map { it.packageName }
-            UpdatesTab.RECEIVE -> newerThere.map { it.packageName }
-            UpdatesTab.MISSING -> missingThere.map { it.packageName } + missingHere.map { it.packageName }
+        val visiblePackages: List<String> = remember(tab, newerHere, newerThere, missingThere, missingHere) {
+            when (tab) {
+                UpdatesTab.SEND -> newerHere.map { it.packageName }
+                UpdatesTab.RECEIVE -> newerThere.map { it.packageName }
+                UpdatesTab.MISSING -> missingThere.map { it.packageName } + missingHere.map { it.packageName }
+            }
         }
 
         LazyColumn(
@@ -112,7 +121,7 @@ private fun UpdatesHeader(vm: SyncViewModel, cmp: Comparison?) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
-            Text("Updates", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text("Updates", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
             Text(
                 if (cmp != null) "Compared with ${cmp.peerName}" else "Not connected",
                 style = MaterialTheme.typography.bodySmall,
@@ -123,16 +132,43 @@ private fun UpdatesHeader(vm: SyncViewModel, cmp: Comparison?) {
         }
         if (cmp != null) {
             Box {
-                IconButton(onClick = { menuOpen = true }) { Icon(Icons.Rounded.FilterList, "Filters") }
-                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                IconButton(onClick = { menuOpen = true }) {
+                    Text("👁️", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(2.dp))
+                }
+                DropdownMenu(
+                    expanded = menuOpen,
+                    onDismissRequest = { menuOpen = false },
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 3.dp
+                ) {
                     DropdownMenuItem(
-                        text = { Text("Hide apps with a different signature") },
-                        leadingIcon = { Checkbox(checked = vm.hideDifferentSignature, onCheckedChange = null) },
+                        text = { Text("Hide apps with a different signature", color = MaterialTheme.colorScheme.onSurface) },
+                        leadingIcon = {
+                            Checkbox(
+                                checked = vm.hideDifferentSignature,
+                                onCheckedChange = null,
+                                colors = CheckboxDefaults.colors(
+                                    checkedColor = MaterialTheme.colorScheme.primary,
+                                    uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    checkmarkColor = MaterialTheme.colorScheme.onPrimary
+                                )
+                            )
+                        },
                         onClick = { vm.changeHideDifferentSignature(!vm.hideDifferentSignature) }
                     )
                     DropdownMenuItem(
-                        text = { Text("Hide system apps") },
-                        leadingIcon = { Checkbox(checked = vm.hideSystemInUpdates, onCheckedChange = null) },
+                        text = { Text("Hide system apps", color = MaterialTheme.colorScheme.onSurface) },
+                        leadingIcon = {
+                            Checkbox(
+                                checked = vm.hideSystemInUpdates,
+                                onCheckedChange = null,
+                                colors = CheckboxDefaults.colors(
+                                    checkedColor = MaterialTheme.colorScheme.primary,
+                                    uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    checkmarkColor = MaterialTheme.colorScheme.onPrimary
+                                )
+                            )
+                        },
                         onClick = { vm.changeHideSystemInUpdates(!vm.hideSystemInUpdates) }
                     )
                     if (vm.hiddenUpdatePackages.isNotEmpty()) {
