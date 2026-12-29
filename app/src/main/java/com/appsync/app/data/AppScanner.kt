@@ -21,14 +21,17 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 object AppScanner {
+    private const val SCAN_THREADS = 4
     private data class CachedApp(val lastUpdateTime: Long, val item: AppItem)
+    private data class CachedSignature(val lastUpdateTime: Long, val value: String)
     private val scanCache = ConcurrentHashMap<String, CachedApp>()
+    private val signatureCache = ConcurrentHashMap<String, CachedSignature>()
 
     /** Reads user apps first, parallelizes package metadata work, and caches unchanged packages. */
     fun scan(context: Context): List<AppItem> {
         val pm = context.packageManager
         val packages = loadPackages(pm)
-        val executor = Executors.newFixedThreadPool(4)
+        val executor = Executors.newFixedThreadPool(SCAN_THREADS)
         val scanned = try {
             executor.invokeAll(packages.map { pkg -> Callable {
                 runCatching {
@@ -46,10 +49,28 @@ object AppScanner {
         return scanned.sortedWith(compareBy<AppItem>({ it.isSystemApp }, { it.appName.lowercase() }))
     }
 
-    /** Adds the signing-certificate hash to every app (done after the first scan so the list shows up fast). */
+    /** Adds signing-certificate hashes in parallel and reuses hashes until an app is updated. */
     fun withSignatures(context: Context, items: List<AppItem>): List<AppItem> {
         val pm = context.packageManager
-        return items.map { item -> item.copy(signature = signatureOf(pm, item.packageName)) }
+        val present = items.mapTo(HashSet()) { it.packageName }
+        signatureCache.keys.retainAll(present)
+
+        val executor = Executors.newFixedThreadPool(SCAN_THREADS)
+        return try {
+            val futures = executor.invokeAll(items.map { item -> Callable {
+                val cached = signatureCache[item.packageName]
+                    ?.takeIf { it.lastUpdateTime == item.lastUpdateTime }
+                val signature = cached?.value ?: signatureOf(pm, item.packageName).also {
+                    signatureCache[item.packageName] = CachedSignature(item.lastUpdateTime, it)
+                }
+                item.copy(signature = signature)
+            } })
+            futures.mapIndexed { index, future ->
+                runCatching { future.get() }.getOrElse { items[index].copy(signature = "") }
+            }
+        } finally {
+            executor.shutdown()
+        }
     }
 
     private fun signatureOf(pm: PackageManager, packageName: String): String = runCatching {
