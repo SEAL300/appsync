@@ -1,3 +1,9 @@
+## Unreleased
+
+- Removed the Neumorphism UI style.
+- Made Material, Cyberpunk, Neo-Brutalism, and Liquid Glass styles adapt to OLED, dark, and light theme modes, with distinct style wallpapers.
+- Arranged the UI style choices in a two-row grid in Appearance settings.
+
 # Changelog
 
 ## Unreleased — Advanced appearance styles and custom accents (2026-12-29)
