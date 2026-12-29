@@ -71,8 +71,8 @@ object PeerClient {
         }
     }
 
-    /** Returns the other device's name and its app list. */
-    fun fetchApps(baseUrl: String, code: String): Result<Pair<String, List<RemoteAppInfo>>> = runCatching {
+    /** Returns the other device's name, app list, and automatic-sync opt-in. */
+    fun fetchApps(baseUrl: String, code: String): Result<Triple<String, List<RemoteAppInfo>, Boolean>> = runCatching {
         val conn = open("$baseUrl/apps", code)
         try {
             checkStatus(conn)
@@ -92,7 +92,23 @@ object PeerClient {
                     signature = o.optString("signature", "")
                 )
             }
-            json.optString("device", "Other device") to list
+            Triple(
+                json.optString("device", "Other device"),
+                list,
+                json.optBoolean("autoSync", false)
+            )
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    /** Sends this device's pairing details over the peer's authenticated connection. */
+    fun advertisePeer(baseUrl: String, peerCode: String, localAddress: String, localPairCode: String): Result<Unit> = runCatching {
+        val conn = open("$baseUrl/pair", peerCode, method = "POST")
+        try {
+            conn.setRequestProperty("X-AppSync-Peer-Address", localAddress)
+            conn.setRequestProperty("X-AppSync-Peer-Code", localPairCode)
+            checkStatus(conn)
         } finally {
             conn.disconnect()
         }

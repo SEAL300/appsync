@@ -10,7 +10,13 @@ enum class AppThemeMode(val label: String) {
     OLED("OLED"),
     DARK("Dark"),
     LIGHT("Light"),
-    SYSTEM("System")
+    SYSTEM("System"),
+    CYBERPUNK("Cyberpunk"),
+    LIQUID_GLASS("Liquid Glass")
+}
+
+enum class AppUiStyle(val label: String) {
+    MATERIAL("Material"), CYBERPUNK("Cyberpunk"), NEO_BRUTALISM("Neo-Brutalism"), LIQUID_GLASS("Liquid Glass")
 }
 
 enum class ConnectionMode(val label: String) {
@@ -123,6 +129,8 @@ data class Comparison(
 ) {
     val sendCount: Int get() = newerHere.size + missingThere.size
     val receiveCount: Int get() = newerThere.size + missingHere.size
+    /** Only apps with a newer installed version count as updates; missing apps stay separate. */
+    val updatesCount: Int get() = newerHere.size + newerThere.size
     val actionableCount: Int get() = sendCount + receiveCount
 }
 

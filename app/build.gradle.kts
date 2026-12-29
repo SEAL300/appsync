@@ -3,7 +3,6 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
@@ -33,7 +32,11 @@ android {
     }
 
     sourceSets {
-        getByName("main") { java.srcDir("src/play/java") }
+        getByName("main") {
+            // AGP 9 built-in Kotlin only compiles custom Kotlin roots registered
+            // through AndroidSourceSet.kotlin, not AndroidSourceSet.java.
+            kotlin.directories += "src/play/java"
+        }
     }
 
     signingConfigs {
@@ -64,6 +67,8 @@ android {
     }
 
     buildFeatures {
+        // AGP 9 disables generated resource values by default; this app uses resValue for AdMob IDs.
+        resValues = true
         compose = true
         buildConfig = true
     }
@@ -113,24 +118,46 @@ dependencies {
 
 // Safety net for the file you upload to Google Play. A Play release must never
 // silently fall back to debug signing or use placeholder/test AdMob configuration.
-gradle.taskGraph.whenReady {
-    if (allTasks.any { it.name == "bundleRelease" }) {
-        val requiredKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword", "admobAppId", "admobBannerId")
-        val missingKeys = requiredKeys.filter { keystoreProps.getProperty(it).isNullOrBlank() }
-        if (missingKeys.isNotEmpty()) {
-            throw GradleException("Store release configuration is incomplete in local keystore.properties. Missing: ${missingKeys.joinToString()}. See keystore.properties.example.")
-        }
+// Validate Store signing and AdMob configuration immediately before packaging.
+// Configure lazily so debug-only builds do not require a release bundle task.
+tasks.configureEach {
+    if (name == "bundleRelease") {
+        doFirst {
+            val requiredKeys = listOf(
+                "storeFile",
+                "storePassword",
+                "keyAlias",
+                "keyPassword",
+                "admobAppId",
+                "admobBannerId"
+            )
+            val missingKeys = requiredKeys.filter { keystoreProps.getProperty(it).isNullOrBlank() }
+            if (missingKeys.isNotEmpty()) {
+                throw GradleException(
+                    "Store release configuration is incomplete in local keystore.properties. " +
+                        "Missing: ${missingKeys.joinToString()}. See keystore.properties.example."
+                )
+            }
 
-        val signingFile = rootProject.file(keystoreProps.getProperty("storeFile"))
-        if (!signingFile.isFile) {
-            throw GradleException("Store signing keystore was not found at the configured storeFile path. Check local keystore.properties.")
-        }
+            val signingFile = rootProject.file(keystoreProps.getProperty("storeFile"))
+            if (!signingFile.isFile) {
+                throw GradleException(
+                    "Store signing keystore was not found at the configured storeFile path. " +
+                        "Check local keystore.properties."
+                )
+            }
 
-        val configuredAppId = keystoreProps.getProperty("admobAppId")
-        val configuredBannerId = keystoreProps.getProperty("admobBannerId")
-        if (configuredAppId == testAppId || configuredBannerId == testBannerId ||
-            !configuredAppId.startsWith("ca-app-pub-") || !configuredBannerId.startsWith("ca-app-pub-")) {
-            throw GradleException("Configure real AdMob App ID and banner unit ID in local keystore.properties before building the Store bundle.")
+            val configuredAppId = keystoreProps.getProperty("admobAppId")
+            val configuredBannerId = keystoreProps.getProperty("admobBannerId")
+            if (configuredAppId == testAppId || configuredBannerId == testBannerId ||
+                !configuredAppId.startsWith("ca-app-pub-") ||
+                !configuredBannerId.startsWith("ca-app-pub-")
+            ) {
+                throw GradleException(
+                    "Configure real AdMob App ID and banner unit ID in local keystore.properties " +
+                        "before building the Store bundle."
+                )
+            }
         }
     }
 }

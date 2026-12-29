@@ -48,7 +48,9 @@ class SyncServer(
     private val isCancelled: (String) -> Boolean = { false },
     private val bindAddressProvider: () -> String? = { null },
     private val validateUpload: (File, String, String, Boolean, Long) -> Boolean = { _, _, _, _, _ -> true },
-    private val onTransferClosed: (String) -> Unit = {}
+    private val onTransferClosed: (String) -> Unit = {},
+    private val autoSyncProvider: () -> Boolean = { false },
+    private val onPeerPairing: (String, String) -> Unit = { _, _ -> }
 ) {
     private val running = AtomicBoolean(false)
     private val clients: MutableSet<Socket> = Collections.newSetFromMap(ConcurrentHashMap<Socket, Boolean>())
@@ -162,6 +164,7 @@ class SyncServer(
             )
             !isAuthorized(req, clientIp) -> respond(out, 401, "text/plain; charset=utf-8", "Wrong pair code")
             req.method == "GET" && path == "/apps" -> serveAppList(out)
+            req.method == "POST" && path == "/pair" -> receivePeerPairing(req, out)
             req.method == "GET" && path.startsWith("/download/") -> serveDownload(path.removePrefix("/download/"), out, socket)
             req.method == "PUT" && path.startsWith("/upload/") -> receiveUpload(path.removePrefix("/upload/"), req, input, out, socket)
             else -> respond(out, 404, "text/plain; charset=utf-8", "Not found")
@@ -225,6 +228,18 @@ async function download(app){status.textContent='Preparing '+app.appName+'…';t
         respond(out, 200, "text/html; charset=utf-8", html)
     }
 
+    private fun receivePeerPairing(req: Request, out: OutputStream) {
+        val address = req.headers["x-appsync-peer-address"].orEmpty().trim()
+        val code = req.headers["x-appsync-peer-code"].orEmpty().trim()
+        val validAddress = address.matches(Regex("(https?://)?[A-Za-z0-9.:-]{3,80}"))
+        if (!validAddress || !code.matches(Regex("[0-9]{8}"))) {
+            respond(out, 400, "text/plain; charset=utf-8", "Invalid peer pairing details")
+            return
+        }
+        onPeerPairing(address, code)
+        respond(out, 200, "text/plain; charset=utf-8", "Pairing details accepted")
+    }
+
     private fun serveAppList(out: OutputStream) {
         val arr = JSONArray()
         appsProvider().forEach { app ->
@@ -240,7 +255,11 @@ async function download(app){status.textContent='Preparing '+app.appName+'…';t
                     .put("signature", app.signature)
             )
         }
-        val body = JSONObject().put("device", deviceName).put("apps", arr).toString()
+        val body = JSONObject()
+            .put("device", deviceName)
+            .put("apps", arr)
+            .put("autoSync", autoSyncProvider())
+            .toString()
         respond(out, 200, "application/json; charset=utf-8", body)
     }
 
