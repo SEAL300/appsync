@@ -114,7 +114,7 @@ private fun SettingsList(vm: SyncViewModel, actions: PermissionActions, modifier
                 Text("Component appearance, depth and motion", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     com.appsync.app.model.AppUiStyle.entries.forEach { style ->
-                        FilterChip(selected = vm.uiStyle == style, onClick = { vm.setUiStyle(style) }, label = { Text(style.label) })
+                        FilterChip(selected = vm.uiStyle == style, onClick = { vm.updateUiStyle(style) }, label = { Text(style.label) })
                     }
                 }
                 Text("Accent color", style = MaterialTheme.typography.labelLarge)

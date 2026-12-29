@@ -465,7 +465,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
         prefs.edit().putString("theme_mode", mode.name).apply()
     }
 
-    fun setUiStyle(style: com.appsync.app.model.AppUiStyle) {
+    fun updateUiStyle(style: com.appsync.app.model.AppUiStyle) {
         uiStyle = style
         prefs.edit().putString("ui_style", style.name).apply()
     }
