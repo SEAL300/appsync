@@ -63,6 +63,8 @@ android {
     }
 
     buildFeatures {
+        // AGP 9 disables generated resource values by default; this app uses resValue for AdMob IDs.
+        resValues = true
         compose = true
         buildConfig = true
     }
