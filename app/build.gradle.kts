@@ -113,8 +113,10 @@ dependencies {
 
 // Safety net for the file you upload to Google Play. A Play release must never
 // silently fall back to debug signing or use placeholder/test AdMob configuration.
-gradle.taskGraph.whenReady {
-    if (allTasks.any { it.name == "bundleRelease" }) {
+// Validate Store signing and AdMob configuration immediately before packaging.
+// Using the task provider avoids the deprecated TaskExecutionGraph.whenReady API.
+tasks.named("bundleRelease") {
+    doFirst {
         val requiredKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword", "admobAppId", "admobBannerId")
         val missingKeys = requiredKeys.filter { keystoreProps.getProperty(it).isNullOrBlank() }
         if (missingKeys.isNotEmpty()) {
