@@ -88,7 +88,6 @@ sealed interface UiEvent {
     data class OpenUrl(val url: String) : UiEvent
     data object OpenShizukuApp : UiEvent
     data object PickFolder : UiEvent
-    data object ShowQr : UiEvent
     data class ConfirmInstallAnyway(val filePaths: List<String>, val reason: String) : UiEvent
 }
 
@@ -101,7 +100,8 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
         "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}".trim()
 
     // ---------------------------------------------------------------- settings
-    var themeMode by mutableStateOf(readEnum("theme_mode", AppThemeMode.DARK)); private set
+    var themeMode by mutableStateOf(readEnum("theme_mode", AppThemeMode.SYSTEM)); private set
+    var uiStyle by mutableStateOf(readEnum("ui_style", com.appsync.app.model.AppUiStyle.MATERIAL)); private set
     var accentColor by mutableStateOf(prefs.getString("accent_color", "cyan") ?: "cyan"); private set
     var connectionMode by mutableStateOf(readEnum("connection_mode", ConnectionMode.HOTSPOT)); private set
     var localNetworkOnly by mutableStateOf(prefs.getBoolean("same_wifi_only", true)); private set
@@ -110,6 +110,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
     var deleteAfterInstall by mutableStateOf(prefs.getBoolean("delete_after_install", true)); private set
     var onboardingDone by mutableStateOf(prefs.getBoolean("onboarding_done", false)); private set
     var autoSaveReceived by mutableStateOf(prefs.getBoolean("auto_save_received", false)); private set
+    var autoSyncOnConnect by mutableStateOf(prefs.getBoolean("auto_sync_on_connect", false)); private set
 
     /** When true the app closes itself (server, service, process) as soon as every transfer is finished. */
     var closeWhenDone by mutableStateOf(false); private set
@@ -132,7 +133,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
     var updatesTab by mutableStateOf(UpdatesTab.SEND)
     var updatesQuery by mutableStateOf("")
     var hideDifferentSignature by mutableStateOf(prefs.getBoolean("hide_diff_signature", true)); private set
-    var hideSystemInUpdates by mutableStateOf(prefs.getBoolean("hide_system_updates", false)); private set
+    var hideSystemInUpdates by mutableStateOf(prefs.getBoolean("hide_system_updates", true)); private set
     var hiddenUpdatePackages by mutableStateOf(
         prefs.getStringSet("hidden_update_packages", emptySet())?.toSet() ?: emptySet()
     ); private set
@@ -254,6 +255,12 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
         deviceName = deviceName,
         tokenProvider = { pairCode },
         appsProvider = { appsSnapshot },
+        autoSyncProvider = { autoSyncOnConnect },
+        onPeerPairing = { address, code ->
+            viewModelScope.launch(Dispatchers.Main.immediate) {
+                fetchPeer(address, code, announce = false, advertiseBack = false, allowAutoSyncStart = false)
+            }
+        },
         receiveDirProvider = { receiveDir() },
         onProgress = ::putTransfer,
         onFileReceived = { file ->
@@ -458,10 +465,18 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
         prefs.edit().putString("theme_mode", mode.name).apply()
     }
 
+    fun updateUiStyle(style: com.appsync.app.model.AppUiStyle) {
+        uiStyle = style
+        prefs.edit().putString("ui_style", style.name).apply()
+    }
+
     fun changeAccentColor(color: String) {
-        if (color !in setOf("cyan", "purple", "green", "orange", "pink")) return
-        accentColor = color
-        prefs.edit().putString("accent_color", color).apply()
+        val normalized = color.uppercase()
+        val legacyPresets = setOf("CYAN", "PURPLE", "GREEN", "ORANGE", "PINK", "RED", "YELLOW", "INDIGO", "MINT", "CORAL")
+        val validCustom = normalized.matches(Regex("^#[0-9A-F]{6}$"))
+        if (normalized !in legacyPresets && !validCustom) return
+        accentColor = if (validCustom) normalized else normalized.lowercase()
+        prefs.edit().putString("accent_color", accentColor).apply()
     }
 
     fun selectConnectionMode(mode: ConnectionMode) {
@@ -585,7 +600,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
         if (serverRunning) stopServer() else startServer()
     }
 
-    private fun startServer(showQr: Boolean = true) {
+    private fun startServer() {
         refreshLocalNet()
         if (localNetworkOnly && (localNet == null || !localNet!!.isLocalLink)) {
             toast("No local Wi-Fi or hotspot address is available")
@@ -597,7 +612,6 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
                 serverRunning = true
                 startNsdAdvertisement()
                 statusText = "Sharing this device"
-                if (showQr) _events.tryEmit(UiEvent.ShowQr)
             }
             .onFailure {
                 serverRunning = false
@@ -647,7 +661,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
         pairing.code?.let { peerCodeInput = it }
         // The scanned peer is already sharing (its QR came from its active server).
         // Start sharing locally before connecting so both phones are ready for sync.
-        if (!serverRunning) startServer(showQr = false)
+        if (!serverRunning) startServer()
         connect()
     }
 
@@ -711,6 +725,22 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
      * Each side sends only when its installed versionCode is strictly newer.
      * Missing apps are deliberately not migrated by this mode.
      */
+    fun toggleAutoSyncOnConnect() {
+        val enabled = !autoSyncOnConnect
+        autoSyncOnConnect = enabled
+        prefs.edit().putBoolean("auto_sync_on_connect", enabled).apply()
+        if (enabled) {
+            if (!serverRunning) startServer()
+            if (connectedBase != null) {
+                startConnectAndSync()
+            } else {
+                toast("Sharing enabled. Scan this QR code from the other phone to pair and sync user-app updates.")
+            }
+        } else {
+            toast("Automatic app sync disabled")
+        }
+    }
+
     fun startConnectAndSync() {
         val base = connectedBase
         if (base == null) {
@@ -731,7 +761,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
                     toast("Sync comparison failed: ${friendly(it)}")
                     return@launch
                 }
-                val (name, latestRemote) = result.getOrThrow()
+                val (name, latestRemote, _) = result.getOrThrow()
                 remoteApps = latestRemote
                 peerState = PeerState.Connected(name, latestRemote.size)
                 recomputeComparison()
@@ -744,12 +774,14 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
                 val signatureBlocked = current.signatureMismatch
                 val toSend = current.newerHere.filter { item ->
                     val remote = remoteMap[item.packageName]
-                    remote != null && item.versionCode > remote.versionCode &&
+                    !item.isSystemApp && remote != null && !remote.isSystemApp &&
+                        item.versionCode > remote.versionCode &&
                         item.packageName !in signatureBlocked
                 }
                 val toReceive = current.newerThere.filter { remote ->
                     val local = localMap[remote.packageName]
-                    local != null && remote.versionCode > local.versionCode &&
+                    !remote.isSystemApp && local != null && !local.isSystemApp &&
+                        remote.versionCode > local.versionCode &&
                         remote.packageName !in signatureBlocked
                 }
                 if (toSend.isEmpty() && toReceive.isEmpty()) {
@@ -784,20 +816,42 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
         statusText = "Disconnected"
     }
 
-    private fun fetchPeer(base: String, code: String, announce: Boolean) {
+    private fun fetchPeer(
+        base: String,
+        code: String,
+        announce: Boolean,
+        advertiseBack: Boolean = true,
+        allowAutoSyncStart: Boolean = true
+    ) {
         viewModelScope.launch {
             if (announce) {
                 peerState = PeerState.Connecting
                 statusText = "Connecting…"
             }
             val result = withContext(Dispatchers.IO) { PeerClient.fetchApps(base, code) }
-            result.onSuccess { (name, list) ->
+            result.onSuccess { (name, list, remoteAutoSync) ->
                 connectedBase = base
                 connectedCode = code
                 remoteApps = list
                 peerState = PeerState.Connected(name, list.size)
                 statusText = "Connected to $name"
                 recomputeComparison()
+
+                // Make the connection bidirectional and exchange pairing details over
+                // the already authenticated connection.
+                if (!serverRunning) startServer()
+                if (advertiseBack && serverRunning) {
+                    val address = localNet?.let { "http://${it.ip}:${SyncConfig.PORT}" }
+                    if (address != null) {
+                        viewModelScope.launch(Dispatchers.IO) {
+                            PeerClient.advertisePeer(base, code, address, pairCode)
+                        }
+                    }
+                }
+
+                if (allowAutoSyncStart && (autoSyncOnConnect || remoteAutoSync)) {
+                    if (!isConnectAndSyncRunning) startConnectAndSync()
+                }
             }.onFailure { e ->
                 if (announce) {
                     connectedBase = null
