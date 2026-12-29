@@ -42,8 +42,7 @@ fun SyncCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
     val cyberpunk = style == AppUiStyle.CYBERPUNK
     val glass = style == AppUiStyle.LIQUID_GLASS
     val brutal = style == AppUiStyle.NEO_BRUTALISM
-    val neo = style == AppUiStyle.NEUMORPHISM
-    val cardShape = when { cyberpunk -> CutCornerShape(16.dp); brutal -> RoundedCornerShape(8.dp); glass -> RoundedCornerShape(26.dp); neo -> RoundedCornerShape(24.dp); else -> RoundedCornerShape(22.dp) }
+    val cardShape = when { cyberpunk -> CutCornerShape(16.dp); brutal -> RoundedCornerShape(8.dp); glass -> RoundedCornerShape(26.dp); else -> RoundedCornerShape(22.dp) }
     val cardColor = when {
         cyberpunk -> Color(0xE20A252B)
         glass -> if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color(0xB81D3446) else Color(0xC7FFFFFF)
@@ -61,7 +60,7 @@ fun SyncCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
         color = cardColor,
         contentColor = MaterialTheme.colorScheme.onSurface,
         border = BorderStroke(if (cyberpunk || brutal) 2.dp else 1.dp, borderColor),
-        shadowElevation = when { glass -> 12.dp; neo -> 8.dp; else -> 2.dp }
+        shadowElevation = if (glass) 12.dp else 2.dp
     ) {
         val decoration = when {
             cyberpunk -> Modifier.drawBehind {
