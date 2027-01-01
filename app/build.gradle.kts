@@ -11,6 +11,15 @@ val keystoreProps = Properties().apply {
     if (file.exists()) file.inputStream().use { load(it) }
 }
 
+val ciKeystorePath = System.getenv("APPSYNC_CI_KEYSTORE_PATH")
+val ciStorePassword = System.getenv("APPSYNC_CI_STORE_PASSWORD")
+val ciKeyAlias = System.getenv("APPSYNC_CI_KEY_ALIAS")
+val ciKeyPassword = System.getenv("APPSYNC_CI_KEY_PASSWORD")
+val hasCiSigningKey = !ciKeystorePath.isNullOrBlank() &&
+    !ciStorePassword.isNullOrBlank() &&
+    !ciKeyAlias.isNullOrBlank() &&
+    !ciKeyPassword.isNullOrBlank()
+
 // Your real AdMob ids go in keystore.properties (git-ignored): admobAppId=ca-app-pub-...~..., admobBannerId=ca-app-pub-.../...
 val testAppId = "ca-app-pub-3940256099942544~3347511713"
 val testBannerId = "ca-app-pub-3940256099942544/9214589741"
@@ -39,6 +48,14 @@ android {
     }
 
     signingConfigs {
+        if (hasCiSigningKey) {
+            create("betaCi") {
+                storeFile = rootProject.file(ciKeystorePath!!)
+                storePassword = ciStorePassword
+                keyAlias = ciKeyAlias
+                keyPassword = ciKeyPassword
+            }
+        }
         if (keystoreProps.getProperty("storeFile") != null) {
             create("release") {
                 storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
@@ -51,6 +68,8 @@ android {
 
     buildTypes {
         debug {
+            // Use the stable Actions key for beta APK upgrades when CI secrets are configured.
+            signingConfig = signingConfigs.findByName("betaCi") ?: signingConfigs.getByName("debug")
             // Google's public test ids: debug builds can never show or click real ads.
             resValue("string", "admob_app_id", "ca-app-pub-3940256099942544~3347511713")
             resValue("string", "admob_banner_id", "ca-app-pub-3940256099942544/9214589741")
