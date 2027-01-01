@@ -330,7 +330,7 @@ private fun SettingsList(vm: SyncViewModel, actions: PermissionActions, modifier
         }
 
         item {
-            SettingsSection("permissions", Icons.Rounded.Security, "Permission") {
+            SettingsSection("permissions", Icons.Rounded.Security, "Permissions") {
                 PermissionRows(vm, actions)
             }
         }

@@ -179,7 +179,7 @@ private fun AppList(
             .filter { app -> !outdatedOnly || comparison?.status?.get(app.packageName) == DiffStatus.OLDER_HERE }
             .filter { app -> !missingOnly || comparison?.status?.get(app.packageName) == DiffStatus.MISSING_THERE }
             .let { list -> when (sortMode) {
-                AppSortMode.NAME -> list.sortedBy { it.appName.lowercase() }
+                AppSortMode.NAME -> list.sortedBy { it.appName.lowercase(java.util.Locale.ROOT) }
                 AppSortMode.SIZE -> list.sortedByDescending { it.sizeBytes }
                 AppSortMode.RECENT -> list.sortedByDescending { it.lastUpdateTime }
             } }

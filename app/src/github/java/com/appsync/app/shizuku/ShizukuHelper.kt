@@ -8,6 +8,8 @@ import android.os.IBinder
 import android.os.ParcelFileDescriptor
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import rikka.shizuku.Shizuku
@@ -18,6 +20,7 @@ object ShizukuHelper {
     const val REQUEST_CODE = 4242
     const val DOWNLOAD_URL = "https://shizuku.rikka.app/download/"
 
+    private val bindMutex = Mutex()
     @Volatile private var service: IInstallService? = null
     @Volatile private var waiting: CompletableDeferred<IInstallService?>? = null
 
@@ -30,6 +33,7 @@ object ShizukuHelper {
 
         override fun onServiceDisconnected(name: ComponentName) {
             service = null
+            waiting?.complete(null)
         }
     }
 
@@ -91,17 +95,21 @@ object ShizukuHelper {
         Shizuku.requestPermission(REQUEST_CODE)
     }
 
-    private suspend fun getService(context: Context): IInstallService? {
-        service?.takeIf { it.asBinder().pingBinder() }?.let { return it }
+    private suspend fun getService(context: Context): IInstallService? = bindMutex.withLock {
+        service?.takeIf { it.asBinder().pingBinder() }?.let { return@withLock it }
         val deferred = CompletableDeferred<IInstallService?>()
         waiting = deferred
-        val args = Shizuku.UserServiceArgs(ComponentName(context.packageName, InstallService::class.java.name))
-            .processNameSuffix("installer")
-            .tag("appsync-installer")
-            .daemon(false)
-            .version(2)
-        Shizuku.bindUserService(args, connection)
-        return withTimeoutOrNull(8_000L) { deferred.await() }
+        try {
+            val args = Shizuku.UserServiceArgs(ComponentName(context.packageName, InstallService::class.java.name))
+                .processNameSuffix("installer")
+                .tag("appsync-installer")
+                .daemon(false)
+                .version(2)
+            Shizuku.bindUserService(args, connection)
+            withTimeoutOrNull(8_000L) { deferred.await() }
+        } finally {
+            if (waiting === deferred) waiting = null
+        }
     }
 
     /** Installs the .apk or split .zip silently. Returns null on success, otherwise an error message. */

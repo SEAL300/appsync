@@ -54,4 +54,34 @@ object SyncNotifier {
             .build()
         runCatching { manager.notify(RESULT_ID, notification) }
     }
+
+    /** Shows a tappable notification when Android requires user confirmation while AppSync is in the background. */
+    fun postInstallConfirmation(
+        context: Context,
+        confirmationIntent: Intent,
+        sessionId: Int,
+        packageName: String?
+    ) {
+        val manager = NotificationManagerCompat.from(context)
+        if (!manager.areNotificationsEnabled()) return
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            sessionId,
+            confirmationIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        val label = packageName?.takeIf { it.isNotBlank() }?.let { "Tap to confirm installing $it" }
+            ?: "Tap to confirm app installation"
+        val notification = NotificationCompat.Builder(context, CHANNEL_RESULTS)
+            .setSmallIcon(R.drawable.ic_stat_sync)
+            .setContentTitle("AppSync · Action required")
+            .setContentText(label)
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .build()
+        runCatching { manager.notify(INSTALL_PROMPT_BASE_ID + (sessionId and 0xFFFF), notification) }
+    }
+
+    private const val INSTALL_PROMPT_BASE_ID = 3000
 }

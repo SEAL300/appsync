@@ -39,19 +39,20 @@ import com.appsync.app.util.formatSize
 @Composable
 fun SyncCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val style = LocalAppUiStyle.current
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val cyberpunk = style == AppUiStyle.CYBERPUNK
     val glass = style == AppUiStyle.LIQUID_GLASS
     val brutal = style == AppUiStyle.NEO_BRUTALISM
     val cardShape = when { cyberpunk -> CutCornerShape(16.dp); brutal -> RoundedCornerShape(8.dp); glass -> RoundedCornerShape(26.dp); else -> RoundedCornerShape(22.dp) }
     val cardColor = when {
-        cyberpunk -> Color(0xE20A252B)
-        glass -> if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color(0xB81D3446) else Color(0xC7FFFFFF)
+        cyberpunk -> if (isDark) Color(0xE20A252B) else Color(0xE6E0F0F2)
+        glass -> if (isDark) Color(0xB81D3446) else Color(0xC7FFFFFF)
         else -> MaterialTheme.colorScheme.surfaceVariant
     }
     val borderColor = when {
-        cyberpunk -> Color(0xBB39E7F0)
-        glass -> Color(0xA6FFFFFF)
-        brutal -> Color.Black
+        cyberpunk -> if (isDark) Color(0xBB39E7F0) else Color(0xCC18727B)
+        glass -> if (isDark) Color(0x88FFFFFF) else Color(0xCCFFFFFF)
+        brutal -> if (isDark) MaterialTheme.colorScheme.outline else Color.Black
         else -> MaterialTheme.colorScheme.outlineVariant
     }
     Surface(
@@ -63,27 +64,32 @@ fun SyncCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
         shadowElevation = if (glass) 12.dp else 2.dp
     ) {
         val decoration = when {
-            cyberpunk -> Modifier.drawBehind {
-                val stroke = 2.dp.toPx()
-                val corner = 18.dp.toPx()
-                val neon = Color(0xFF38E8F1)
-                val hot = Color(0xFFFF526E)
-                drawLine(hot, Offset(0f, corner), Offset(corner, 0f), stroke)
-                drawLine(hot, Offset(corner + 8.dp.toPx(), 0f), Offset(corner + 54.dp.toPx(), 0f), stroke)
-                drawLine(neon, Offset(size.width - corner, size.height), Offset(size.width, size.height - corner), stroke)
-                drawLine(neon, Offset(size.width - corner - 54.dp.toPx(), size.height), Offset(size.width - corner - 8.dp.toPx(), size.height), stroke)
+            cyberpunk -> {
+                val neon = if (isDark) Color(0xFF38E8F1) else Color(0xFF0E8E96)
+                val hot = if (isDark) Color(0xFFFF526E) else Color(0xFFD63253)
+                Modifier.drawBehind {
+                    val stroke = 2.dp.toPx()
+                    val corner = 18.dp.toPx()
+                    drawLine(hot, Offset(0f, corner), Offset(corner, 0f), stroke)
+                    drawLine(hot, Offset(corner + 8.dp.toPx(), 0f), Offset(corner + 54.dp.toPx(), 0f), stroke)
+                    drawLine(neon, Offset(size.width - corner, size.height), Offset(size.width, size.height - corner), stroke)
+                    drawLine(neon, Offset(size.width - corner - 54.dp.toPx(), size.height), Offset(size.width - corner - 8.dp.toPx(), size.height), stroke)
+                }
             }
             brutal -> Modifier.drawBehind {
-                drawLine(Color.Black, Offset(0f, size.height - 5.dp.toPx()), Offset(size.width, size.height - 5.dp.toPx()), 3.dp.toPx())
+                drawLine(borderColor, Offset(0f, size.height - 5.dp.toPx()), Offset(size.width, size.height - 5.dp.toPx()), 3.dp.toPx())
             }
-            glass -> Modifier.drawBehind {
-                val inset = 20.dp.toPx()
-                drawLine(
-                    Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.62f), Color.Transparent)),
-                    Offset(inset, 0f),
-                    Offset(size.width - inset, 0f),
-                    1.4.dp.toPx()
-                )
+            glass -> {
+                val sheen = if (isDark) Color.White.copy(alpha = 0.62f) else Color.White.copy(alpha = 0.9f)
+                Modifier.drawBehind {
+                    val inset = 20.dp.toPx()
+                    drawLine(
+                        Brush.horizontalGradient(listOf(Color.Transparent, sheen, Color.Transparent)),
+                        Offset(inset, 0f),
+                        Offset(size.width - inset, 0f),
+                        1.4.dp.toPx()
+                    )
+                }
             }
             else -> Modifier
         }
@@ -182,21 +188,29 @@ fun TransferRow(
 ) {
     val colors = MaterialTheme.colorScheme
     val style = LocalAppUiStyle.current
+    val isDark = colors.background.luminance() < 0.5f
     val cyberpunk = style == AppUiStyle.CYBERPUNK
     val glass = style == AppUiStyle.LIQUID_GLASS
+    val brutal = style == AppUiStyle.NEO_BRUTALISM
     Surface(
-        shape = if (cyberpunk) CutCornerShape(12.dp) else RoundedCornerShape(if (glass) 22.dp else 18.dp),
+        shape = when {
+            cyberpunk -> CutCornerShape(12.dp)
+            brutal -> RoundedCornerShape(8.dp)
+            glass -> RoundedCornerShape(22.dp)
+            else -> RoundedCornerShape(18.dp)
+        },
         color = when {
-            cyberpunk -> Color(0xE20A252B)
-            glass -> Color(0xA63F6075)
+            cyberpunk -> if (isDark) Color(0xE20A252B) else Color(0xE6E0F0F2)
+            glass -> if (isDark) Color(0xB81D3446) else Color(0xC7FFFFFF)
             else -> colors.surfaceVariant
         },
         contentColor = colors.onSurface,
         border = BorderStroke(
-            if (cyberpunk) 1.5.dp else 1.dp,
+            if (cyberpunk || brutal) 1.5.dp else 1.dp,
             when {
-                cyberpunk -> Color(0xBB39E7F0)
-                glass -> Color(0xBFFFFFFF)
+                cyberpunk -> if (isDark) Color(0xBB39E7F0) else Color(0xCC18727B)
+                glass -> if (isDark) Color(0x88FFFFFF) else Color(0xCCFFFFFF)
+                brutal -> if (isDark) colors.outline else Color.Black
                 else -> colors.outlineVariant
             }
         ),

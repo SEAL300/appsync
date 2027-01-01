@@ -32,6 +32,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
 
 object PeerClient {
+    private const val PAUSED_TRANSFER_TIMEOUT_MS = 15 * 60 * 1000
 
     data class Pairing(val baseUrl: String, val host: String, val code: String?)
 
@@ -116,7 +117,7 @@ object PeerClient {
 
     fun download(baseUrl: String, code: String, remote: RemoteAppInfo, dest: File, job: Job?, onBytes: (Long) -> Unit) {
         val part = File(dest.parentFile, dest.name + ".part")
-        val conn = open("$baseUrl/download/${Uri.encode(remote.packageName)}", code)
+        val conn = open("$baseUrl/download/${Uri.encode(remote.packageName)}", code, readTimeout = PAUSED_TRANSFER_TIMEOUT_MS)
         try {
             checkStatus(conn)
             conn.inputStream.use { input ->
@@ -135,17 +136,25 @@ object PeerClient {
     }
 
     fun upload(baseUrl: String, code: String, item: AppItem, job: Job?, onBytes: (Long) -> Unit) {
-        val conn = open("$baseUrl/upload/${Uri.encode(item.packageName)}", code, method = "PUT", readTimeout = 60000)
+        val uploadSize = if (item.isSplitApk) {
+            item.sizeBytes
+        } else {
+            val baseFile = item.sourceDir?.let(::File)
+                ?: throw IOException("APK file is not accessible")
+            if (!baseFile.exists() || !baseFile.isFile) throw IOException("APK file is no longer available")
+            baseFile.length()
+        }
+        val conn = open("$baseUrl/upload/${Uri.encode(item.packageName)}", code, method = "PUT", readTimeout = 120_000)
         try {
             conn.doOutput = true
             if (item.isSplitApk) conn.setChunkedStreamingMode(ApkPackager.BUFFER_SIZE)
-            else conn.setFixedLengthStreamingMode(item.sizeBytes)
+            else conn.setFixedLengthStreamingMode(uploadSize)
             conn.setRequestProperty("Content-Type", "application/octet-stream")
             conn.setRequestProperty("X-App-Name", URLEncoder.encode(item.appName, "UTF-8"))
             conn.setRequestProperty("X-Version-Code", item.versionCode.toString())
             conn.setRequestProperty("X-Split", if (item.isSplitApk) "1" else "0")
             conn.setRequestProperty("X-App-Signature", item.signature)
-            conn.setRequestProperty("X-Total-Size", item.sizeBytes.toString())
+            conn.setRequestProperty("X-Total-Size", uploadSize.toString())
             BufferedOutputStream(conn.outputStream, ApkPackager.BUFFER_SIZE).use { out ->
                 ApkPackager.writeApp(item, out, job, onBytes)
             }

@@ -99,7 +99,7 @@ fun UpdatesScreen(vm: SyncViewModel, onGoHome: () -> Unit) {
                     remoteSection("nt", "Newer to receive", newerThere, vm, selected, cmp) { localMap[it.packageName]?.versionName }
                 UpdatesTab.MISSING -> {
                     localSection("mt", "Not on the other device", missingThere, vm, selected, cmp) { null }
-                    remoteSection("mh", "Not in this device", missingHere, vm, selected, cmp) { null }
+                    remoteSection("mh", "Not on this device", missingHere, vm, selected, cmp) { null }
                 }
             }
         }

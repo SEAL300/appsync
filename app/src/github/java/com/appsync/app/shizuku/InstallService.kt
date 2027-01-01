@@ -3,7 +3,9 @@ package com.appsync.app.shizuku
 import android.os.ParcelFileDescriptor
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
 import java.io.InputStream
+import java.util.UUID
 import java.util.zip.ZipInputStream
 import kotlin.system.exitProcess
 
@@ -18,20 +20,31 @@ class InstallService : IInstallService.Stub() {
     }
 
     override fun install(file: ParcelFileDescriptor, fileName: String, showAsPlayStore: Boolean): String {
-        val tmp = File("/data/local/tmp/appsync_${System.currentTimeMillis()}").apply { mkdirs() }
+        val tmp = File("/data/local/tmp/appsync_${UUID.randomUUID()}").apply { mkdirs() }
         return try {
             val apks = ArrayList<File>()
+            var totalExtracted = 0L
             ParcelFileDescriptor.AutoCloseInputStream(file).use { input ->
                 if (fileName.endsWith(".zip", ignoreCase = true)) {
                     ZipInputStream(input.buffered()).use { zip ->
                         while (true) {
                             val entry = zip.nextEntry ?: break
                             if (entry.isDirectory || !entry.name.endsWith(".apk", ignoreCase = true)) continue
-                            apks += copyTo(zip, File(tmp, "${apks.size}_${File(entry.name).name}"))
+                            if (apks.size >= MAX_SPLIT_APKS) {
+                                return "Too many APK files inside the ZIP (max $MAX_SPLIT_APKS)"
+                            }
+                            val remaining = MAX_TOTAL_EXTRACTED_BYTES - totalExtracted
+                            if (remaining <= 0L) {
+                                return "ZIP archive exceeds the maximum allowed size"
+                            }
+                            val safeName = File(entry.name).name.ifBlank { "split.apk" }
+                            val extracted = copyTo(zip, File(tmp, "${apks.size}_$safeName"), remaining)
+                            totalExtracted += extracted.length()
+                            apks += extracted
                         }
                     }
                 } else {
-                    apks += copyTo(input, File(tmp, "base.apk"))
+                    apks += copyTo(input, File(tmp, "base.apk"), MAX_TOTAL_EXTRACTED_BYTES)
                 }
             }
             if (apks.isEmpty()) return "No APK files found inside the ZIP"
@@ -44,8 +57,20 @@ class InstallService : IInstallService.Stub() {
         }
     }
 
-    private fun copyTo(input: InputStream, target: File): File {
-        FileOutputStream(target).use { out -> input.copyTo(out, 64 * 1024) }
+    private fun copyTo(input: InputStream, target: File, maxBytes: Long): File {
+        val buffer = ByteArray(64 * 1024)
+        var copied = 0L
+        FileOutputStream(target).use { out ->
+            while (true) {
+                val read = input.read(buffer)
+                if (read < 0) break
+                copied += read
+                if (copied > maxBytes) {
+                    throw IOException("APK exceeds the maximum allowed size")
+                }
+                out.write(buffer, 0, read)
+            }
+        }
         target.setReadable(true, false)
         return target
     }
@@ -73,5 +98,10 @@ class InstallService : IInstallService.Stub() {
         val process = ProcessBuilder(*cmd).redirectErrorStream(true).start()
         val output = process.inputStream.bufferedReader().readText()
         return process.waitFor() to output
+    }
+
+    private companion object {
+        const val MAX_SPLIT_APKS = 100
+        const val MAX_TOTAL_EXTRACTED_BYTES = 2L * 1024L * 1024L * 1024L
     }
 }

@@ -21,6 +21,7 @@ class ProgressTracker(
     private var done = 0L
     private var lastEmit = 0L
     private val startedAt = SystemClock.elapsedRealtime()
+    private var pausedTotalMs = 0L
 
     fun start() = sink(base.copy(totalBytes = total, state = TransferState.RUNNING))
 
@@ -36,16 +37,27 @@ class ProgressTracker(
     }
 
     private fun waitWhilePaused() {
+        val pauseStartedAt = SystemClock.elapsedRealtime()
         emit(TransferState.PAUSED)
-        while (isPaused()) {
-            checkCancelled()
-            Thread.sleep(150)
+        try {
+            while (isPaused()) {
+                checkCancelled()
+                try {
+                    Thread.sleep(PAUSE_POLL_MS)
+                } catch (e: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                    checkCancelled()
+                    break
+                }
+            }
+        } finally {
+            pausedTotalMs += (SystemClock.elapsedRealtime() - pauseStartedAt).coerceAtLeast(0L)
         }
         emit(TransferState.RUNNING)
     }
 
     private fun emit(state: TransferState) {
-        val elapsedMs = (SystemClock.elapsedRealtime() - startedAt).coerceAtLeast(1L)
+        val elapsedMs = (SystemClock.elapsedRealtime() - startedAt - pausedTotalMs).coerceAtLeast(1L)
         val speed = if (elapsedMs > 0) done * 1000L / elapsedMs else 0L
         val remaining = (total - done).coerceAtLeast(0L)
         val eta = if (speed > 0L) remaining / speed else null
@@ -64,5 +76,6 @@ class ProgressTracker(
 
     private companion object {
         const val EMIT_INTERVAL_MS = 100L
+        const val PAUSE_POLL_MS = 100L
     }
 }

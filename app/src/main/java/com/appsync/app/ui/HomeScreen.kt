@@ -319,7 +319,7 @@ private fun ShareCard(vm: SyncViewModel, onScanQr: () -> Unit, onOpenUpdates: ()
                         }
                     }
                     Text(
-                        vm.pairCode.chunked(3).joinToString(" "),
+                        vm.pairCode.chunked(4).joinToString(" "),
                         fontFamily = FontFamily.Monospace,
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Bold,

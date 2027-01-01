@@ -46,7 +46,7 @@ object AppScanner {
         }
         val present = packages.mapTo(HashSet()) { it.packageName }
         scanCache.keys.retainAll(present)
-        return scanned.sortedWith(compareBy<AppItem>({ it.isSystemApp }, { it.appName.lowercase() }))
+        return scanned.sortedWith(compareBy<AppItem>({ it.isSystemApp }, { it.appName.lowercase(java.util.Locale.ROOT) }))
     }
 
     /** Adds signing-certificate hashes in parallel and reuses hashes until an app is updated. */

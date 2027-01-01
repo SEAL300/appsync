@@ -97,7 +97,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
     private val prefs = app.getSharedPreferences("appsync_prefs", Context.MODE_PRIVATE)
 
     private val deviceName: String =
-        "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}".trim()
+        "${Build.MANUFACTURER.replaceFirstChar { it.titlecase(Locale.ROOT) }} ${Build.MODEL}".trim()
 
     // ---------------------------------------------------------------- settings
     var themeMode by mutableStateOf(readEnum("theme_mode", AppThemeMode.SYSTEM)); private set
@@ -514,29 +514,36 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
         pendingSaveFiles = null
     }
 
+    private var signatureJob: Job? = null
+    private var scanGeneration = 0L
+
     // ---------------------------------------------------------------- apps
     fun scanApps() {
         if (isScanning) return
+        val generation = ++scanGeneration
+        signatureJob?.cancel()
         viewModelScope.launch {
             isScanning = true
             val result = withContext(Dispatchers.IO) { runCatching { AppScanner.scan(app) } }
             result.onSuccess { list ->
+                if (generation != scanGeneration) return@onSuccess
                 apps = list
                 appsSnapshot = list
                 val known = list.map { it.packageName }.toSet()
                 selected = selected.filter { it in known }.toSet()
                 recomputeComparison()
-                addSignatures(list)
+                addSignatures(list, generation)
             }.onFailure { toast("Couldn't read installed apps: ${it.message}") }
             isScanning = false
         }
     }
 
     /** Second scan phase: signing certificates. Runs in the background so the list appears immediately. */
-    private fun addSignatures(list: List<AppItem>) {
-        viewModelScope.launch {
+    private fun addSignatures(list: List<AppItem>, generation: Long) {
+        signatureJob?.cancel()
+        signatureJob = viewModelScope.launch {
             val signed = withContext(Dispatchers.IO) { runCatching { AppScanner.withSignatures(app, list) }.getOrNull() }
-            if (signed != null) {
+            if (signed != null && generation == scanGeneration) {
                 apps = signed
                 appsSnapshot = signed
                 recomputeComparison()
@@ -654,7 +661,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
     fun onQrScanned(raw: String) {
         val pairing = PeerClient.parsePeer(raw)
         if (pairing == null) {
-            toast("That QR code isn't a AppSync link")
+            toast("That QR code isn't an AppSync link")
             return
         }
         peerInput = pairing.baseUrl
@@ -898,8 +905,8 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
             if (l == null) missingHere += r else if (r.versionCode > l.versionCode) newerThere += r
         }
         // user apps first, then system apps; A-Z inside each group
-        val localOrder = compareBy<AppItem>({ it.isSystemApp }, { it.appName.lowercase() })
-        val remoteOrder = compareBy<RemoteAppInfo>({ it.isSystemApp }, { it.appName.lowercase() })
+        val localOrder = compareBy<AppItem>({ it.isSystemApp }, { it.appName.lowercase(Locale.ROOT) })
+        val remoteOrder = compareBy<RemoteAppInfo>({ it.isSystemApp }, { it.appName.lowercase(Locale.ROOT) })
         sentAwaitingInstall = sentAwaitingInstall.filterTo(LinkedHashSet()) { pkg ->
             val localVersion = localMap[pkg]?.versionCode ?: return@filterTo false
             (remoteMap[pkg]?.versionCode ?: -1L) < localVersion
@@ -1167,7 +1174,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
         ) { ok, failed ->
-            if (ok > 0) fetchPeer(base, code, announce = false) // refresh the comparison
+            if (ok > 0) fetchPeer(base, code, announce = false, advertiseBack = false, allowAutoSyncStart = false) // refresh the comparison
             announce(summary("Sent", ok, failed))
         }
     }
@@ -1518,8 +1525,8 @@ fun shareThisApp() {
                 _events.emit(
                     UiEvent.ConfirmInstallAnyway(
                         filePaths = valid.map { it.absolutePath },
-                        reason = mismatches.joinToString("\\n\\n") { (file, reason) ->
-                            "${file.name}:\\n$reason"
+                        reason = mismatches.joinToString("\n\n") { (file, reason) ->
+                            "${file.name}:\n$reason"
                         }
                     )
                 )

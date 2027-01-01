@@ -142,8 +142,10 @@ class SyncServer(
             val input = BufferedInputStream(socket.getInputStream(), ApkPackager.BUFFER_SIZE)
             val out = BufferedOutputStream(socket.getOutputStream(), ApkPackager.BUFFER_SIZE)
             val request = readRequest(input) ?: return
-            // an upload can be paused by the user for a while without the connection timing out
-            if (request.path.startsWith("/upload/")) socket.soTimeout = 15 * 60 * 1000
+            // Transfers can be paused by the user for a while without the connection timing out
+            if (request.path.startsWith("/upload/") || request.path.startsWith("/download/")) {
+                socket.soTimeout = PAUSED_TRANSFER_TIMEOUT_MS
+            }
             route(request, input, out, socket.inetAddress?.hostAddress ?: "unknown", socket)
             out.flush()
         } catch (_: Exception) {
@@ -506,7 +508,13 @@ private class ChunkedInputStream(private val src: InputStream) : InputStream() {
         if (finished) return -1
         if (remaining == 0L) {
             val header = readAsciiLine(src) ?: throw IOException("Unexpected end of upload")
-            val size = header.substringBefore(';').trim().toLongOrNull(16) ?: throw IOException("Bad chunk header")
+            val rawSize = header.substringBefore(';').trim()
+            if (rawSize.isEmpty() || !rawSize.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }) {
+                throw IOException("Bad chunk header")
+            }
+            val size = rawSize.toLongOrNull(16)
+                ?.takeIf { it in 0L..MAX_UPLOAD_BYTES }
+                ?: throw IOException("Bad chunk header")
             if (size == 0L) {
                 finished = true
                 while (true) {
@@ -554,6 +562,7 @@ private class ChunkedOutputStream(private val out: OutputStream) : OutputStream(
 private const val AUTH_MAX_FAILURES = 5
 private const val AUTH_WINDOW_MS = 60_000L
 private const val AUTH_LOCKOUT_MS = 60_000L
+private const val PAUSED_TRANSFER_TIMEOUT_MS = 15 * 60 * 1000
 private const val MAX_UPLOAD_BYTES = 2L * 1024L * 1024L * 1024L
 private const val MIN_DISK_RESERVE_BYTES = 16L * 1024L * 1024L
 

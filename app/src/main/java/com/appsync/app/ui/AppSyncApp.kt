@@ -89,8 +89,14 @@ fun AppSyncApp(vm: SyncViewModel = rememberAppViewModel()) {
             .addOnFailureListener { vm.toast("Scanner unavailable. Type the address and pair code instead.") }
     }
 
-    LifecycleEventEffect(Lifecycle.Event.ON_START) { vm.appVisible = true }
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { vm.appVisible = false }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        vm.appVisible = true
+        com.appsync.app.install.InstallResults.appVisible = true
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        vm.appVisible = false
+        com.appsync.app.install.InstallResults.appVisible = false
+    }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         vm.refreshLocalNet()
         vm.refreshPermissions()

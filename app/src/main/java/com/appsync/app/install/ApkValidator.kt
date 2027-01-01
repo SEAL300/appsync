@@ -86,7 +86,7 @@ object ApkValidator {
             } finally {
                 if (split) entries.forEach { it.delete() }
             }
-            reasons.takeIf { it.isNotEmpty() }?.joinToString("\\n")
+            reasons.takeIf { it.isNotEmpty() }?.joinToString("\n")
         } catch (_: Exception) {
             "The received APK could not be inspected. It was kept, but cannot be safely verified."
         }

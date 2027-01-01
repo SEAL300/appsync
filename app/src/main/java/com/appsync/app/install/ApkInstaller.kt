@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.os.Build
 import com.appsync.app.data.ApkPackager
+import com.appsync.app.service.SyncNotifier
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -17,6 +18,7 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.IOException
 import java.io.InputStream
+import java.util.Locale
 import java.util.zip.ZipFile
 
 data class InstallResult(
@@ -31,6 +33,8 @@ object InstallResults {
         MutableSharedFlow<InstallResult>(extraBufferCapacity = 64)
 
     val results: SharedFlow<InstallResult> = _results.asSharedFlow()
+
+    @Volatile var appVisible: Boolean = true
 
     fun post(result: InstallResult) {
         _results.tryEmit(result)
@@ -72,8 +76,11 @@ class InstallResultReceiver : BroadcastReceiver() {
 
                 confirmationIntent?.let {
                     it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    runCatching {
+                    val launched = InstallResults.appVisible && runCatching {
                         context.startActivity(it)
+                    }.isSuccess
+                    if (!launched) {
+                        SyncNotifier.postInstallConfirmation(context, it, sessionId, packageName)
                     }
                 }
             }
@@ -275,7 +282,7 @@ object ApkInstaller {
             }
 
             val duplicates = namedEntries
-                .groupBy { it.second.lowercase() }
+                .groupBy { it.second.lowercase(Locale.ROOT) }
                 .filterValues { it.size > 1 }
 
             if (duplicates.isNotEmpty()) {
