@@ -19,7 +19,7 @@ val admobBannerId: String = keystoreProps.getProperty("admobBannerId") ?: "ca-ap
 
 android {
     namespace = "com.appsync.app"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.appsync.app"
