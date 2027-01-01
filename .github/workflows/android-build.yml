@@ -32,6 +32,34 @@ jobs:
         run: sdkmanager --install "platforms;android-36" "build-tools;36.0.0"
       - uses: gradle/actions/wrapper-validation@v6
       - uses: gradle/actions/setup-gradle@v6
+      - name: Configure persistent beta APK signing
+        shell: bash
+        env:
+          APPSYNC_CI_KEYSTORE_BASE64: ${{ secrets.APPSYNC_CI_KEYSTORE_BASE64 }}
+          APPSYNC_CI_STORE_PASSWORD: ${{ secrets.APPSYNC_CI_STORE_PASSWORD }}
+          APPSYNC_CI_KEY_ALIAS: ${{ secrets.APPSYNC_CI_KEY_ALIAS }}
+          APPSYNC_CI_KEY_PASSWORD: ${{ secrets.APPSYNC_CI_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$APPSYNC_CI_KEYSTORE_BASE64" ]]; then
+            for name in APPSYNC_CI_STORE_PASSWORD APPSYNC_CI_KEY_ALIAS APPSYNC_CI_KEY_PASSWORD; do
+              if [[ -z "${!name}" ]]; then
+                echo "::error::Missing required Actions secret: $name"
+                exit 1
+              fi
+            done
+            keystore="$RUNNER_TEMP/appsync-beta-ci.jks"
+            printf '%s' "$APPSYNC_CI_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+            {
+              echo "APPSYNC_CI_KEYSTORE_PATH=$keystore"
+              echo "APPSYNC_CI_STORE_PASSWORD=$APPSYNC_CI_STORE_PASSWORD"
+              echo "APPSYNC_CI_KEY_ALIAS=$APPSYNC_CI_KEY_ALIAS"
+              echo "APPSYNC_CI_KEY_PASSWORD=$APPSYNC_CI_KEY_PASSWORD"
+            } >> "$GITHUB_ENV"
+            echo "Persistent beta signing key configured."
+          else
+            echo "Persistent beta signing secrets are not configured; using the runner debug key."
+          fi
       - name: Build GitHub debug and release APKs and run unit tests
         run: bash ./gradlew --no-daemon --stacktrace clean -PappVersionCode="${GITHUB_RUN_NUMBER}" :app:assembleDebug :app:assembleRelease :app:testDebugUnitTest
       - name: Upload GitHub APKs
