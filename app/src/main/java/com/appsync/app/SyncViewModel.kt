@@ -434,10 +434,6 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun receiveDir(): File = File(app.getExternalFilesDir(null) ?: app.filesDir, "received_apks")
 
-    private companion object {
-        const val STALE_UPLOAD_PART_AGE_MS = 24L * 60L * 60L * 1000L
-    }
-
     fun toast(text: String) {
         _events.tryEmit(UiEvent.Message(text))
     }
@@ -1697,6 +1693,7 @@ fun shareThisApp() {
 
     companion object {
         private const val INSTALL_TIMEOUT_MS = 5 * 60 * 1000L
+        private const val STALE_UPLOAD_PART_AGE_MS = 24L * 60L * 60L * 1000L
 
         fun filterApps(apps: List<AppItem>, category: AppCategory, query: String): List<AppItem> =
             apps.filter { a ->
