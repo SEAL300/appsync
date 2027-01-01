@@ -2,7 +2,7 @@ name: Android GitHub build and test
 
 on:
   push:
-    branches: [beta]
+    branches: [beta, beta2]
   pull_request:
     branches: [beta]
   workflow_dispatch:
@@ -29,7 +29,7 @@ jobs:
         with:
           packages: platform-tools
       - name: Install Android SDK platforms and build tools
-        run: sdkmanager --install "platforms;android-34" "build-tools;35.0.0"
+        run: sdkmanager --install "platforms;android-36" "build-tools;36.0.0"
       - uses: gradle/actions/wrapper-validation@v6
       - uses: gradle/actions/setup-gradle@v6
       - name: Build GitHub debug and release APKs and run unit tests
