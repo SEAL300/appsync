@@ -33,7 +33,7 @@ jobs:
       - uses: gradle/actions/wrapper-validation@v6
       - uses: gradle/actions/setup-gradle@v6
       - name: Build GitHub debug and release APKs and run unit tests
-        run: bash ./gradlew --no-daemon --stacktrace clean :app:assembleDebug :app:assembleRelease :app:testDebugUnitTest
+        run: bash ./gradlew --no-daemon --stacktrace clean -PappVersionCode="${GITHUB_RUN_NUMBER}" :app:assembleDebug :app:assembleRelease :app:testDebugUnitTest
       - name: Upload GitHub APKs
         uses: actions/upload-artifact@v7
         with:
