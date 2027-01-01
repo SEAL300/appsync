@@ -3,7 +3,6 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
@@ -11,6 +10,15 @@ val keystoreProps = Properties().apply {
     val file = rootProject.file("keystore.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
+
+val ciKeystorePath = System.getenv("APPSYNC_CI_KEYSTORE_PATH")
+val ciStorePassword = System.getenv("APPSYNC_CI_STORE_PASSWORD")
+val ciKeyAlias = System.getenv("APPSYNC_CI_KEY_ALIAS")
+val ciKeyPassword = System.getenv("APPSYNC_CI_KEY_PASSWORD")
+val hasCiSigningKey = !ciKeystorePath.isNullOrBlank() &&
+    !ciStorePassword.isNullOrBlank() &&
+    !ciKeyAlias.isNullOrBlank() &&
+    !ciKeyPassword.isNullOrBlank()
 
 // Your real AdMob ids go in keystore.properties (git-ignored): admobAppId=ca-app-pub-...~..., admobBannerId=ca-app-pub-.../...
 val testAppId = "ca-app-pub-3940256099942544~3347511713"
@@ -20,7 +28,7 @@ val admobBannerId: String = keystoreProps.getProperty("admobBannerId") ?: "ca-ap
 
 android {
     namespace = "com.appsync.app"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.appsync.app"
@@ -33,10 +41,21 @@ android {
     }
 
     sourceSets {
-        getByName("main") { java.srcDir("src/github/java") }
+        getByName("main") {
+            // AGP 9 built-in Kotlin discovers additional Kotlin roots through kotlin.directories.
+            kotlin.directories += "src/github/java"
+        }
     }
 
     signingConfigs {
+        if (hasCiSigningKey) {
+            create("betaCi") {
+                storeFile = rootProject.file(ciKeystorePath!!)
+                storePassword = ciStorePassword
+                keyAlias = ciKeyAlias
+                keyPassword = ciKeyPassword
+            }
+        }
         if (keystoreProps.getProperty("storeFile") != null) {
             create("release") {
                 storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
@@ -49,6 +68,8 @@ android {
 
     buildTypes {
         debug {
+            // Use the stable Actions key for beta APK upgrades when CI secrets are configured.
+            signingConfig = signingConfigs.findByName("betaCi") ?: signingConfigs.getByName("debug")
             // Google's public test ids: debug builds can never show or click real ads.
             resValue("string", "admob_app_id", "ca-app-pub-3940256099942544~3347511713")
             resValue("string", "admob_banner_id", "ca-app-pub-3940256099942544/9214589741")
@@ -64,6 +85,8 @@ android {
     }
 
     buildFeatures {
+        // AGP 9 disables generated resource values by default; this app uses resValue for AdMob IDs.
+        resValues = true
         compose = true
         buildConfig = true
     }
@@ -111,4 +134,3 @@ dependencies {
     "implementation"("dev.rikka.shizuku:provider:13.1.5")
 
 }
-

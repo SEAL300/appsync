@@ -70,6 +70,8 @@ class SyncServer(
     @Volatile private var pool: ExecutorService? = null
     private data class AuthState(var windowStart: Long, var failures: Int, var blockedUntil: Long)
     private val authFailures = ConcurrentHashMap<String, AuthState>()
+    private val authPruneLock = Any()
+    @Volatile private var lastAuthPruneAt = 0L
     private val uploadLocks = ConcurrentHashMap<String, Any>()
 
     fun isRunning(): Boolean = running.get()
@@ -175,6 +177,7 @@ class SyncServer(
 
     private fun isAuthorized(req: Request, clientIp: String): Boolean {
         val now = System.currentTimeMillis()
+        pruneAuthFailures(now)
         val state = authFailures[clientIp]
         if (state != null && state.blockedUntil > now) return false
         val supplied = req.headers["x-appsync-token"] ?: req.headers["x-syncdrop-token"]
@@ -195,6 +198,20 @@ class SyncServer(
             current
         }
         return false
+    }
+
+    /** Periodically discard expired per-IP throttling state so it cannot grow forever. */
+    private fun pruneAuthFailures(now: Long) {
+        if (now - lastAuthPruneAt < AUTH_PRUNE_INTERVAL_MS) return
+        synchronized(authPruneLock) {
+            if (now - lastAuthPruneAt < AUTH_PRUNE_INTERVAL_MS) return
+            authFailures.forEach { (ip, state) ->
+                if (state.blockedUntil <= now && now - state.windowStart > AUTH_WINDOW_MS * 2) {
+                    authFailures.remove(ip, state)
+                }
+            }
+            lastAuthPruneAt = now
+        }
     }
 
     /** Closes all in-flight HTTP sockets, immediately stopping active server-side transfers. */
@@ -561,6 +578,7 @@ private class ChunkedOutputStream(private val out: OutputStream) : OutputStream(
 
 private const val AUTH_MAX_FAILURES = 5
 private const val AUTH_WINDOW_MS = 60_000L
+private const val AUTH_PRUNE_INTERVAL_MS = 60_000L
 private const val AUTH_LOCKOUT_MS = 60_000L
 private const val PAUSED_TRANSFER_TIMEOUT_MS = 15 * 60 * 1000
 private const val MAX_UPLOAD_BYTES = 2L * 1024L * 1024L * 1024L

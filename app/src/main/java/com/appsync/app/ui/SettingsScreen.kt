@@ -69,6 +69,8 @@ import com.appsync.app.model.ConnectionMode
 import com.appsync.app.net.NetUtils
 import com.appsync.app.shizuku.ShizukuState
 import com.appsync.app.util.formatSize
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private const val GITHUB_URL = "https://github.com/SEAL300/appsync"
 private const val PRIVACY_URL = "https://seal300.github.io/appsync/privacy-policy.html"
@@ -91,7 +93,14 @@ private fun SettingsList(vm: SyncViewModel, actions: PermissionActions, modifier
     val version = remember {
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "?"
     }
-    val folderName = vm.folderUri?.let { runCatching { DocumentFile.fromTreeUri(context, Uri.parse(it))?.name }.getOrNull() }
+    val folderUri = vm.folderUri
+    val folderName by produceState<String?>(initialValue = null, folderUri) {
+        value = folderUri?.let { uri ->
+            withContext(Dispatchers.IO) {
+                runCatching { DocumentFile.fromTreeUri(context, Uri.parse(uri))?.name }.getOrNull()
+            }
+        }
+    }
 
     LazyColumn(
         modifier = modifier.fillMaxWidth(),
@@ -455,7 +464,9 @@ private fun AccentColorPicker(
         mutableStateOf(accentPreference.toAccentColor())
     }
     val currentChange by rememberUpdatedState(onColorChange)
-    val wheelBitmap = remember { createAccentWheelBitmap() }
+    val wheelBitmap by produceState<androidx.compose.ui.graphics.ImageBitmap?>(initialValue = null) {
+        value = withContext(Dispatchers.Default) { createAccentWheelBitmap() }
+    }
     val hsv = remember(selectedColor) {
         FloatArray(3).also { AndroidColor.colorToHSV(selectedColor.toArgb(), it) }
     }
@@ -487,10 +498,12 @@ private fun AccentColorPicker(
                     }
                 }
         ) {
-            drawImage(
-                image = wheelBitmap,
-                dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt())
-            )
+            wheelBitmap?.let { bitmap ->
+                drawImage(
+                    image = bitmap,
+                    dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt())
+                )
+            }
             val center = Offset(size.width / 2f, size.height / 2f)
             val radius = size.minDimension / 2f - 1.dp.toPx()
             val angle = hsv[0] * (PI.toFloat() / 180f)

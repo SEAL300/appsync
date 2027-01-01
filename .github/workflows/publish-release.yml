@@ -86,7 +86,7 @@ jobs:
           packages: platform-tools
 
       - name: Install Android SDK platform and build tools
-        run: sdkmanager --install "platforms;android-34" "build-tools;35.0.0"
+        run: sdkmanager --install "platforms;android-36" "build-tools;36.0.0"
 
       - name: Validate Gradle wrapper
         uses: gradle/actions/wrapper-validation@v6
