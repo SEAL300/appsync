@@ -100,9 +100,15 @@ object ApkValidator {
                     .filter { !it.isDirectory && it.name.endsWith(".apk", ignoreCase = true) }
                     .toList()
                 if (entries.isEmpty()) return emptyList()
+                if (entries.size > MAX_SPLIT_APK_COUNT) {
+                    throw IllegalArgumentException("Split APK archive contains too many APK files")
+                }
+                var totalCopied = 0L
                 for ((index, entry) in entries.withIndex()) {
                     if (entry.size > MAX_APK_ENTRY_BYTES) throw IllegalArgumentException("Split APK entry is too large")
                     val temporary = File(context.cacheDir, "appsync_validate_${System.nanoTime()}_$index.apk")
+                    // Track the file before writing so failures also remove partial entries.
+                    result += temporary
                     archive.getInputStream(entry).use { input ->
                         FileOutputStream(temporary).use { output ->
                             val buffer = ByteArray(64 * 1024)
@@ -111,12 +117,14 @@ object ApkValidator {
                                 val read = input.read(buffer)
                                 if (read < 0) break
                                 copied += read
-                                if (copied > MAX_APK_ENTRY_BYTES) throw IllegalArgumentException("Split APK entry is too large")
+                                totalCopied += read
+                                if (copied > MAX_APK_ENTRY_BYTES || totalCopied > MAX_TOTAL_SPLIT_BYTES) {
+                                    throw IllegalArgumentException("Split APK archive exceeds the extraction size limit")
+                                }
                                 output.write(buffer, 0, read)
                             }
                         }
                     }
-                    result += temporary
                 }
             }
             return result
@@ -169,4 +177,6 @@ object ApkValidator {
         MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 
     private const val MAX_APK_ENTRY_BYTES = 2L * 1024L * 1024L * 1024L
+    private const val MAX_TOTAL_SPLIT_BYTES = 2L * 1024L * 1024L * 1024L
+    private const val MAX_SPLIT_APK_COUNT = 64
 }
