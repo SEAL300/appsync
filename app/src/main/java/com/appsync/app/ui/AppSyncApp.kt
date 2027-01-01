@@ -98,10 +98,30 @@ fun AppSyncApp(vm: SyncViewModel = rememberAppViewModel()) {
     }
 
     fun scanQr() {
-        val options = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()
-        GmsBarcodeScanning.getClient(context, options).startScan()
-            .addOnSuccessListener { barcode -> barcode.rawValue?.let(vm::onQrScanned) }
-            .addOnFailureListener { vm.toast("Scanner unavailable. Type the address and pair code instead.") }
+        // Google Code Scanner must be launched with the foreground Activity, not an
+        // application/wrapped context. Resolve and validate it before creating the client.
+        val activity = context.findActivity()
+        if (activity == null || activity.isFinishing || activity.isDestroyed) {
+            vm.toast("Scanner unavailable. Type the address and pair code instead.")
+            return
+        }
+
+        try {
+            val options = GmsBarcodeScannerOptions.Builder()
+                .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+                .build()
+            GmsBarcodeScanning.getClient(activity, options).startScan()
+                .addOnSuccessListener(activity) { barcode ->
+                    barcode.rawValue?.let(vm::onQrScanned)
+                }
+                .addOnFailureListener(activity) {
+                    vm.toast("Scanner unavailable. Type the address and pair code instead.")
+                }
+        } catch (_: Exception) {
+            // Client creation or scanner launch can fail synchronously on devices
+            // without a usable Google Play services scanner module.
+            vm.toast("Scanner unavailable. Type the address and pair code instead.")
+        }
     }
 
     LifecycleEventEffect(Lifecycle.Event.ON_START) { vm.appVisible = true }
