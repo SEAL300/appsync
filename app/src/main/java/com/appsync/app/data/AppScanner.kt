@@ -26,24 +26,21 @@ object AppScanner {
     private data class CachedSignature(val lastUpdateTime: Long, val value: String)
     private val scanCache = ConcurrentHashMap<String, CachedApp>()
     private val signatureCache = ConcurrentHashMap<String, CachedSignature>()
+    // Reuse a process-wide bounded worker pool instead of creating threads for every scan.
+    private val executor = Executors.newFixedThreadPool(SCAN_THREADS)
 
     /** Reads user apps first, parallelizes package metadata work, and caches unchanged packages. */
     fun scan(context: Context): List<AppItem> {
         val pm = context.packageManager
         val packages = loadPackages(pm)
-        val executor = Executors.newFixedThreadPool(SCAN_THREADS)
-        val scanned = try {
-            executor.invokeAll(packages.map { pkg -> Callable {
-                runCatching {
-                    val cached = scanCache[pkg.packageName]
-                    val item = if (cached?.lastUpdateTime == pkg.lastUpdateTime) cached.item
-                    else toItem(pm, pkg)?.also { scanCache[pkg.packageName] = CachedApp(pkg.lastUpdateTime, it) }
-                    item
-                }.getOrNull()
-            } }).mapNotNull { runCatching { it.get() }.getOrNull() }
-        } finally {
-            executor.shutdown()
-        }
+        val scanned = executor.invokeAll(packages.map { pkg -> Callable {
+            runCatching {
+                val cached = scanCache[pkg.packageName]
+                val item = if (cached?.lastUpdateTime == pkg.lastUpdateTime) cached.item
+                else toItem(pm, pkg)?.also { scanCache[pkg.packageName] = CachedApp(pkg.lastUpdateTime, it) }
+                item
+            }.getOrNull()
+        } }).mapNotNull { runCatching { it.get() }.getOrNull() }
         val present = packages.mapTo(HashSet()) { it.packageName }
         scanCache.keys.retainAll(present)
         return scanned.sortedWith(compareBy<AppItem>({ it.isSystemApp }, { it.appName.lowercase(java.util.Locale.ROOT) }))
@@ -55,21 +52,16 @@ object AppScanner {
         val present = items.mapTo(HashSet()) { it.packageName }
         signatureCache.keys.retainAll(present)
 
-        val executor = Executors.newFixedThreadPool(SCAN_THREADS)
-        return try {
-            val futures = executor.invokeAll(items.map { item -> Callable {
-                val cached = signatureCache[item.packageName]
-                    ?.takeIf { it.lastUpdateTime == item.lastUpdateTime }
-                val signature = cached?.value ?: signatureOf(pm, item.packageName).also {
-                    signatureCache[item.packageName] = CachedSignature(item.lastUpdateTime, it)
-                }
-                item.copy(signature = signature)
-            } })
-            futures.mapIndexed { index, future ->
-                runCatching { future.get() }.getOrElse { items[index].copy(signature = "") }
+        val futures = executor.invokeAll(items.map { item -> Callable {
+            val cached = signatureCache[item.packageName]
+                ?.takeIf { it.lastUpdateTime == item.lastUpdateTime }
+            val signature = cached?.value ?: signatureOf(pm, item.packageName).also {
+                signatureCache[item.packageName] = CachedSignature(item.lastUpdateTime, it)
             }
-        } finally {
-            executor.shutdown()
+            item.copy(signature = signature)
+        } })
+        return futures.mapIndexed { index, future ->
+            runCatching { future.get() }.getOrElse { items[index].copy(signature = "") }
         }
     }
 
