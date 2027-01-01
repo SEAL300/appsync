@@ -3,7 +3,6 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
@@ -33,7 +32,10 @@ android {
     }
 
     sourceSets {
-        getByName("main") { java.srcDir("src/github/java") }
+        getByName("main") {
+            // AGP 9 built-in Kotlin discovers additional Kotlin roots through kotlin.directories.
+            kotlin.directories += "src/github/java"
+        }
     }
 
     signingConfigs {
@@ -64,6 +66,8 @@ android {
     }
 
     buildFeatures {
+        // AGP 9 disables generated resource values by default; this app uses resValue for AdMob IDs.
+        resValues = true
         compose = true
         buildConfig = true
     }
@@ -111,4 +115,3 @@ dependencies {
     "implementation"("dev.rikka.shizuku:provider:13.1.5")
 
 }
-
