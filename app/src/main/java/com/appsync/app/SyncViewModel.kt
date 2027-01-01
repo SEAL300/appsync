@@ -339,7 +339,7 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
         startServiceWatcher()
         if (BuildConfig.SHIZUKU_ENABLED) refreshShizuku()
         refreshPermissions()
-        refreshLocalNet()
+        refreshLocalNetAsync()
         scanApps()
         loadReceived()
         viewModelScope.launch(Dispatchers.IO) { ApkPackager.cleanShareCache(app) }
@@ -408,8 +408,6 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             delay(800)
             _events.tryEmit(UiEvent.CloseApp)
-            delay(700)
-            android.os.Process.killProcess(android.os.Process.myPid())
         }
     }
 
@@ -435,6 +433,10 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
         runCatching { enumValueOf<E>(prefs.getString(key, default.name) ?: default.name) }.getOrDefault(default)
 
     private fun receiveDir(): File = File(app.getExternalFilesDir(null) ?: app.filesDir, "received_apks")
+
+    private companion object {
+        const val STALE_UPLOAD_PART_AGE_MS = 24L * 60L * 60L * 1000L
+    }
 
     fun toast(text: String) {
         _events.tryEmit(UiEvent.Message(text))
@@ -1369,9 +1371,20 @@ fun shareThisApp() {
     fun loadReceived() {
         viewModelScope.launch {
             val files = withContext(Dispatchers.IO) {
-                receiveDir().listFiles { f -> f.isFile && (f.name.endsWith(".apk") || f.name.endsWith(".zip")) }
-                    ?.sortedByDescending { it.lastModified() }
-                    .orEmpty()
+                val directory = receiveDir()
+                val now = System.currentTimeMillis()
+                // Keep recent partial uploads intact; remove only abandoned upload fragments.
+                directory.listFiles()?.forEach { file ->
+                    if (file.isFile && file.name.endsWith(".part", ignoreCase = true) &&
+                        now - file.lastModified() > STALE_UPLOAD_PART_AGE_MS
+                    ) {
+                        runCatching { file.delete() }
+                    }
+                }
+                directory.listFiles { file ->
+                    file.isFile && (file.name.endsWith(".apk", ignoreCase = true) ||
+                        file.name.endsWith(".zip", ignoreCase = true))
+                }?.sortedByDescending { it.lastModified() }.orEmpty()
             }
             receivedFiles = files
             val (metadata, receivedBytes, sharedBytes) = withContext(Dispatchers.IO) {
@@ -1414,7 +1427,11 @@ fun shareThisApp() {
 
     fun clearAllReceived() {
         viewModelScope.launch(Dispatchers.IO) {
-            receiveDir().listFiles()?.forEach { runCatching { it.delete() } }
+            // Do not delete in-flight .part uploads; only clear completed received packages.
+            receiveDir().listFiles()?.filter { file ->
+                file.isFile && (file.name.endsWith(".apk", ignoreCase = true) ||
+                    file.name.endsWith(".zip", ignoreCase = true))
+            }?.forEach { runCatching { it.delete() } }
             withContext(Dispatchers.Main.immediate) {
                 loadReceived()
                 storageRevision++
